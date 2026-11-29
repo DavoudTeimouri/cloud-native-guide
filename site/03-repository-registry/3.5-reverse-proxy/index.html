@@ -4576,6 +4576,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/haproxy.cfg<
 <span class="s">    mode tcp</span>
 <span class="s">    balance roundrobin</span>
 <span class="s">    option tcplog</span>
+<span class="s">    timeout server 600000</span>
 <span class="s">    server nexus1 10.10.0.51:8081 check fall 3 rise 2</span>
 
 <span class="s">frontend gitlab-registry-frontend</span>
@@ -4588,6 +4589,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/haproxy.cfg<
 <span class="s">    mode tcp</span>
 <span class="s">    balance roundrobin</span>
 <span class="s">    option tcplog</span>
+<span class="s">    timeout server 600000</span>
 <span class="s">    server gitlab-registry1 10.10.0.52:5000 check fall 3 rise 2</span>
 
 <span class="s">frontend http-redirect</span>
@@ -4625,9 +4627,15 @@ mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/haproxy/certs
 <span class="c1"># 3. Copy TLS certificates</span>
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/etc/haproxy/certs/
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/etc/haproxy/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/etc/haproxy/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/etc/haproxy/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/etc/haproxy/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/etc/haproxy/certs/
 
-<span class="c1"># 4. Combine cert + key into single .pem</span>
+<span class="c1"># 4. Combine cert + key into single .pem files</span>
 cat<span class="w"> </span>/etc/haproxy/certs/harbor.internal.crt<span class="w"> </span>/etc/haproxy/certs/harbor.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/etc/haproxy/certs/harbor.internal.pem
+cat<span class="w"> </span>/etc/haproxy/certs/nexus.internal.crt<span class="w"> </span>/etc/haproxy/certs/nexus.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/etc/haproxy/certs/nexus.internal.pem
+cat<span class="w"> </span>/etc/haproxy/certs/gitlab.internal.crt<span class="w"> </span>/etc/haproxy/certs/gitlab.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/etc/haproxy/certs/gitlab.internal.pem
 
 <span class="c1"># 5. Create /etc/haproxy/haproxy.cfg (see Docker Compose section above for full config)</span>
 <span class="c1"># Copy the haproxy.cfg from the Docker Compose section into /etc/haproxy/haproxy.cfg</span>
@@ -4829,6 +4837,10 @@ mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/nginx/certs
 <span class="c1"># 3. Copy TLS certificates</span>
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/etc/nginx/certs/
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/etc/nginx/certs/
 
 <span class="c1"># 4. Create /etc/nginx/nginx.conf (see Docker Compose section above)</span>
 <span class="c1"># Copy the nginx.conf from the Docker Compose section into /etc/nginx/nginx.conf</span>

@@ -4561,6 +4561,10 @@ mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/nginx/certs
 <span class="c1"># 3. Copy TLS certificates</span>
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/etc/nginx/certs/
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/etc/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/etc/nginx/certs/
 
 <span class="c1"># 4. Create /etc/nginx/nginx.conf (see 5.5-configuration-operations.md)</span>
 <span class="c1"># Copy the NGINX config from section 5.5</span>
