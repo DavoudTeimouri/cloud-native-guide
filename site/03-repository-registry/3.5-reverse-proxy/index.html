@@ -4665,6 +4665,10 @@ mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/nginx/<span class="o
 <span class="c1"># 2. Copy TLS certificates</span>
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/opt/nginx/certs/
 cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/opt/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/opt/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/opt/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/opt/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/opt/nginx/certs/
 
 <span class="c1"># 3. Create docker-compose.yml</span>
 cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
@@ -4676,12 +4680,11 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/docker-compose
 <span class="s">    container_name: nginx</span>
 <span class="s">    restart: unless-stopped</span>
 <span class="s">    ports:</span>
-
 <span class="s">      - "80:80"</span>
 <span class="s">      - "443:443"</span>
 <span class="s">      - "8443:8443"</span>
+<span class="s">      - "4443:4443"</span>
 <span class="s">    volumes:</span>
-
 <span class="s">      - ./nginx.conf:/etc/nginx/nginx.conf:ro</span>
 <span class="s">      - ./certs:/etc/nginx/certs:ro</span>
 <span class="s">    networks:</span>
