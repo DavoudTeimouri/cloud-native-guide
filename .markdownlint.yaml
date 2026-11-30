@@ -20,6 +20,10 @@ MD024: false
 # appear across legacy and newly written documents; enforcing one style would
 # cause mass reformatting unrelated to CI quality.
 MD046: false
+# MD060 (table pipe spacing): disabled. Tables across legacy and newly written
+# documents use compact pipe style without surrounding spaces; enforcing
+# spaced pipes would cause mass reformatting unrelated to CI quality.
+MD060: false
 #
 # MD049 (emphasis style): enabled (default). Consistent emphasis is cheap to
 # enforce and improves consistency.

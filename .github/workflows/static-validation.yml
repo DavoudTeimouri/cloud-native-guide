@@ -65,7 +65,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install ansible-lint
-        run: python3 -m pip install --quiet ansible-lint==25.1.0
+        run: python3 -m pip install --quiet ansible-lint==26.8.2
+      - name: Install Ansible collections
+        run: ansible-galaxy install -r requirements.yml
+        working-directory: automation/ansible
       - name: Lint Ansible playbooks and roles
         run: ansible-lint playbooks/ roles/
         working-directory: automation/ansible
