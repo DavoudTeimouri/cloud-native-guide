@@ -4230,6 +4230,69 @@
 <h2 id="purpose-and-scope">Purpose and scope<a class="headerlink" href="#purpose-and-scope" title="Permanent link">&para;</a></h2>
 <p>Document complete reference architectures: Cloud-Native infrastructure, management and application cluster separation, shared services, storage, network and security, HA, DR, connected/disconnected/isolated deployment architectures, small/medium/large scenarios, physical and virtual architectures.</p>
 <h2 id="reference-architecture-layers">Reference architecture layers<a class="headerlink" href="#reference-architecture-layers" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>flowchart TB
+    subgraph Physical ["Physical Layer"]
+        S1[Servers]
+        S2[PDUs]
+        S3[Switches]
+    end
+
+    subgraph Offline ["Offline Distribution"]
+        H[Harbor]
+        N[Nexus]
+        M[RPM/DEB Mirrors]
+        G[GitLab]
+    end
+
+    subgraph Automation ["Automation Layer"]
+        AM[Automation Mgmt Server]
+        A[Ansible / AWX]
+        R[GitLab Runner]
+    end
+
+    subgraph Identity ["Identity &amp; Secrets"]
+        K[Keycloak broker]
+        O[OIDC / LDAP]
+        V[Vault]
+        C[Internal CA]
+    end
+
+    subgraph Storage ["Storage Layer"]
+        Ceph[Ceph MON/MGR/OSD/MDS/RGW]
+        Rook[Rook Operator]
+    end
+
+    subgraph K8s ["Kubernetes Layer"]
+        CP[Control Plane]
+        etcd[etcd]
+        CNI[CNI]
+        CSI[CSI]
+    end
+
+    subgraph GitOps ["GitOps Layer"]
+        Argo[Argo CD]
+        GL[GitLab]
+    end
+
+    subgraph Mgmt ["Management Layer"]
+        Rancher[Rancher]
+        Prom[Prometheus]
+        Grafana[Grafana]
+        Loki[Loki]
+    end
+
+    Physical --&gt; Offline
+    Offline --&gt; Automation
+    Automation --&gt; Identity
+    Identity --&gt; Storage
+    Storage --&gt; K8s
+    K8s --&gt; GitOps
+    GitOps --&gt; Mgmt
+
+    classDef default fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef infra fill:#bbf,stroke:#333,stroke-width:2px;
+    class S1,S2,S3 Physical,Offline,Automation,Identity,Storage,K8s,GitOps,Mgmt infra;
+</code></pre></div>
 <table>
 <thead>
 <tr>
