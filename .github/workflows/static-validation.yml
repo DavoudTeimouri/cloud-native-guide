@@ -21,6 +21,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml==6.0.2
       - name: Generate site data (required by self-checks)
         run: python3 scripts/build_site.py
       - name: Run repository self-checks
@@ -65,6 +67,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
+      - name: Install PyYAML
+        run: python3 -m pip install --quiet pyyaml==6.0.2
       - name: Validate alert rule YAML
         run: python3 scripts/validate_alert_rules.py
 
