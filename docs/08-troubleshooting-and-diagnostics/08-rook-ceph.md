@@ -60,4 +60,4 @@ kubectl get csidriver
 
 ## Related
 - [Software-Defined Storage (7.5 Rook-Ceph)](../07-software-defined-storage/7.4-independent-ceph.md)
-- [Kubernetes Infrastructure (6.7 Storage Integration)](../06-kubernetes-infrastructure/6.8-cluster-storage-integration.md)
+- [Kubernetes Infrastructure (6.7 Storage Integration)](../06-kubernetes-infrastructure/6.7-cluster-storage-integration.md)

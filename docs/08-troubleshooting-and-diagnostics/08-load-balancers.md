@@ -72,4 +72,4 @@ kubectl get gatewayclass
 
 ## Related
 - [Load Balancers and Traffic Management](../05-load-balancers/index.md)
-- [Kubernetes Infrastructure (6.11 Kubernetes Add-ons)](../06-kubernetes-infrastructure/6.11-kubernetes-add-ons.md)
+- [Kubernetes Infrastructure (6.11 Kubernetes Add-ons)](../06-kubernetes-infrastructure/6.10-kubernetes-add-ons.md)

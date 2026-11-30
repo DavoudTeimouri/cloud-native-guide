@@ -15,6 +15,6 @@ Software-Defined Storage: architecture, platform selection, independent Ceph, Ro
 | [Maintenance & Data Protection](7.7-maintenance-and-data-protection.md) | Backup, recovery, disk replacement, rebalancing, expansion, DR |
 
 ## Cross-references
-- [Kubernetes (6.8 Cluster Storage Integration)](../06-kubernetes-infrastructure/6.8-cluster-storage-integration.md)
-- [Kubernetes (6.10 CSI and Storage Integration)](../06-kubernetes-infrastructure/6.10-csi-and-storage-integration.md)
+- [Kubernetes (6.8 Cluster Storage Integration)](../06-kubernetes-infrastructure/6.7-cluster-storage-integration.md)
+- [Kubernetes (6.10 CSI and Storage Integration)](../06-kubernetes-infrastructure/6.9-csi-and-storage-integration.md)
 - [Shared version & compatibility matrix](../shared/matrices/version-matrix/index.md)

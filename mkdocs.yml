@@ -56,38 +56,13 @@ nav:
       - Technologies & Alternatives: 01-overview-and-architecture/1.8-technologies-and-alternatives.md
       - Standards & Best Practices: 01-overview-and-architecture/1.9-standards-and-best-practices.md
   - Installation & Configuration:
-      - Platform Preparation:
+      - Infrastructure Platform:
           - Physical vs Virtual Machines: 02-components/2.2-physical-vs-vm.md
           - Physical Infrastructure Preparation: 02-components/2.3-physical-infra-prep.md
           - Virtualization Platform Preparation: 02-components/2.4-virtualization-prep.md
-      - Server Preparation:
+      - OS & Role Preparation:
           - Operating Systems: 02-components/2.1-operating-systems.md
           - OS Preparation by Role: 02-components/2.5-os-prep-by-role.md
-      - Software-Defined Storage:
-          - Architecture: 07-software-defined-storage/7.1-architecture.md
-          - Best Practices: 07-software-defined-storage/7.2-best-practices.md
-          - Storage Platform Selection: 07-software-defined-storage/7.3-storage-platform-selection.md
-          - Independent Ceph Deployment: 07-software-defined-storage/7.4-independent-ceph.md
-          - Other SDS Solutions: 07-software-defined-storage/7.5-other-sds-solutions.md
-          - Monitoring & Logging: 07-software-defined-storage/7.6-monitoring-and-logging.md
-          - Maintenance & Data Protection: 07-software-defined-storage/7.7-maintenance-and-data-protection.md
-      - Kubernetes:
-          - Architecture: 06-kubernetes-infrastructure/6.1-kubernetes-architecture.md
-          - Deployment Methods: 06-kubernetes-infrastructure/6.3-deployment-methods.md
-          - Management Cluster Deployment: 06-kubernetes-infrastructure/6.4-mgmt-cluster-deployment.md
-          - Application Cluster Deployment: 06-kubernetes-infrastructure/6.5-app-cluster-deployment.md
-          - Additional Application Clusters: 06-kubernetes-infrastructure/6.6-additional-clusters.md
-          - Kubernetes Management Platform: 06-kubernetes-infrastructure/6.7-kubernetes-management-platform.md
-          - Cluster Storage Integration: 06-kubernetes-infrastructure/6.8-cluster-storage-integration.md
-          - Kubernetes Networking: 06-kubernetes-infrastructure/6.9-kubernetes-networking.md
-          - CSI and Storage Integration: 06-kubernetes-infrastructure/6.10-csi-and-storage-integration.md
-          - Kubernetes Add-ons: 06-kubernetes-infrastructure/6.11-kubernetes-add-ons.md
-          - GitOps & Application Delivery: 06-kubernetes-infrastructure/6.12-gitops-and-application-delivery.md
-          - Monitoring & Logging: 06-kubernetes-infrastructure/6.13-monitoring-and-logging.md
-          - Alert Management: 06-kubernetes-infrastructure/6.14-alert-management.md
-          - Deployment Governance & Auditing: 06-kubernetes-infrastructure/6.15-deployment-governance-and-auditing.md
-          - Security & Identity: 06-kubernetes-infrastructure/6.16-security-and-identity.md
-          - Validation & Acceptance Testing: 06-kubernetes-infrastructure/6.17-validation-and-acceptance-testing.md
       - Repository & Registry Management:
           - Architecture: 03-repository-registry/3.1-architecture.md
           - Platform Selection: 03-repository-registry/3.2-platform-selection.md
@@ -96,14 +71,39 @@ nav:
           - Reverse Proxy Architecture: 03-repository-registry/3.5-reverse-proxy.md
           - Client Configuration: 03-repository-registry/3.6-client-config.md
           - Validation & Operations: 03-repository-registry/3.7-validation-operations.md
-          - GitLab: 04-operation-servers/4.5-gitlab.md
+          - GitLab: 03-repository-registry/3.8-gitlab-server.md
       - Load Balancers:
           - Architecture: 05-load-balancers/5.1-architecture.md
           - Management Cluster Load Balancers: 05-load-balancers/5.2-mgmt-cluster-lbs.md
           - Application Cluster Load Balancers: 05-load-balancers/5.3-app-cluster-lbs.md
           - Deployment Methods: 05-load-balancers/5.4-deployment-methods.md
           - Configuration & Operations: 05-load-balancers/5.5-configuration-operations.md
-      - Operation Servers & GitLab:
+      - Kubernetes:
+          - Architecture: 06-kubernetes-infrastructure/6.1-kubernetes-architecture.md
+          - Deployment Methods: 06-kubernetes-infrastructure/6.2-deployment-methods.md
+          - Management Cluster Deployment: 06-kubernetes-infrastructure/6.3-mgmt-cluster-deployment.md
+          - Application Cluster Deployment: 06-kubernetes-infrastructure/6.4-app-cluster-deployment.md
+          - Additional Application Clusters: 06-kubernetes-infrastructure/6.5-additional-clusters.md
+          - Kubernetes Management Platform: 06-kubernetes-infrastructure/6.6-kubernetes-management-platform.md
+          - Cluster Storage Integration: 06-kubernetes-infrastructure/6.7-cluster-storage-integration.md
+          - Kubernetes Networking: 06-kubernetes-infrastructure/6.8-kubernetes-networking.md
+          - CSI and Storage Integration: 06-kubernetes-infrastructure/6.9-csi-and-storage-integration.md
+          - Kubernetes Add-ons: 06-kubernetes-infrastructure/6.10-kubernetes-add-ons.md
+          - GitOps & Application Delivery: 06-kubernetes-infrastructure/6.11-gitops-and-application-delivery.md
+          - Monitoring & Logging: 06-kubernetes-infrastructure/6.12-monitoring-and-logging.md
+          - Alert Management: 06-kubernetes-infrastructure/6.13-alert-management.md
+          - Deployment Governance & Auditing: 06-kubernetes-infrastructure/6.14-deployment-governance-and-auditing.md
+          - Security & Identity: 06-kubernetes-infrastructure/6.15-security-and-identity.md
+          - Validation & Acceptance Testing: 06-kubernetes-infrastructure/6.16-validation-and-acceptance-testing.md
+      - Software-Defined Storage:
+          - Architecture: 07-software-defined-storage/7.1-architecture.md
+          - Best Practices: 07-software-defined-storage/7.2-best-practices.md
+          - Storage Platform Selection: 07-software-defined-storage/7.3-storage-platform-selection.md
+          - Independent Ceph Deployment: 07-software-defined-storage/7.4-independent-ceph.md
+          - Other SDS Solutions: 07-software-defined-storage/7.5-other-sds-solutions.md
+          - Monitoring & Logging: 07-software-defined-storage/7.6-monitoring-and-logging.md
+          - Maintenance & Data Protection: 07-software-defined-storage/7.7-maintenance-and-data-protection.md
+      - Operation Servers:
           - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
           - Required Tools: 04-operation-servers/4.2-required-tools.md
           - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md

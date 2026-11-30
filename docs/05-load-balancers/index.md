@@ -20,4 +20,4 @@ Document load balancing for the Cloud-Native stack, including management-cluster
 
 - LB nodes prepared in [OS Preparation by Role](../02-components/2.5-os-prep-by-role.md).
 - Port/firewall requirements from [shared network matrix](../shared/network-matrix/).
-- LBs expose management/monitoring services from [Kubernetes (6.13 Monitoring & Logging)](../06-kubernetes-infrastructure/6.13-monitoring-and-logging.md).
+- LBs expose management/monitoring services from [Kubernetes (6.13 Monitoring & Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md).

@@ -42,4 +42,4 @@ helm repo list
 
 ## Related
 - [Repository & Registry Management (3.7 Validation & Operations)](../03-repository-registry/3.7-validation-operations.md)
-- [Kubernetes Infrastructure (6.14 Policies, Auditing & Deployment Governance)](../06-kubernetes-infrastructure/6.15-deployment-governance-and-auditing.md)
+- [Kubernetes Infrastructure (6.14 Policies, Auditing & Deployment Governance)](../06-kubernetes-infrastructure/6.14-deployment-governance-and-auditing.md)
