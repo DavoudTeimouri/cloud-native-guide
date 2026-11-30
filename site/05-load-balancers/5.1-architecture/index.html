@@ -4534,6 +4534,7 @@
 <span class="c1"># NGINX Ingress: kubectl get ingress -A -o yaml &gt; ingress-backup.yaml</span>
 
 <span class="c1"># 2. Provision new LB nodes in parallel (do not decommission old yet)</span>
+<span class="c1"># Note: vsphere_virtual_machine.lb-new must exist in your Terraform config</span>
 terraform<span class="w"> </span>apply<span class="w"> </span>-var-file<span class="o">=</span>terraform.tfvars<span class="w"> </span>-target<span class="o">=</span>vsphere_virtual_machine.lb-new
 
 <span class="c1"># 3. Configure new LB with same backends</span>
@@ -4553,6 +4554,7 @@ terraform<span class="w"> </span>destroy<span class="w"> </span>-target<span cla
 </code></pre></div>
 <h3 id="nginx-ingress-to-istio-service-mesh-migration">NGINX Ingress to Istio (service mesh migration)<a class="headerlink" href="#nginx-ingress-to-istio-service-mesh-migration" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Install Istio</span>
+<span class="c1"># WARNING: profile=demo is for evaluation only. Use profile=default or custom values-istio.yaml for production.</span>
 istioctl<span class="w"> </span>install<span class="w"> </span>--set<span class="w"> </span><span class="nv">profile</span><span class="o">=</span>demo<span class="w"> </span>-y
 
 <span class="c1"># 2. Enable sidecar injection on namespaces</span>

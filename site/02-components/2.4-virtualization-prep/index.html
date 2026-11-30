@@ -4563,6 +4563,16 @@
 <span class="w">      </span><span class="na">source</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"bpg/proxmox"</span>
 <span class="w">      </span><span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"&gt;= 0.63"</span>
 <span class="w">    </span><span class="p">}</span>
+<span class="c1">    # oVirt and OpenStack providers are listed in the table but not declared</span>
+<span class="c1">    # in required_providers above. Add them if you use those platforms:</span>
+<span class="c1">    # oVirt = {</span>
+<span class="c1">    #   source  = "terraform-provider-ovirt/ovirt"</span>
+<span class="c1">    #   version = "&gt;= 3.0"</span>
+<span class="c1">    # }</span>
+<span class="c1">    # openstack = {</span>
+<span class="c1">    #   source  = "terraform-provider-openstack/openstack"</span>
+<span class="c1">    #   version = "&gt;= 2.0"</span>
+<span class="c1">    # }</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 
@@ -4588,6 +4598,18 @@
 <span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Network name for VMs"</span>
 <span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
 <span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"internal"</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"ip_base"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Base IP subnet for VM customization"</span>
+<span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.10.0"</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"ip_start"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Starting IP offset for VM customization"</span>
+<span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">number</span>
+<span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="m">100</span>
 <span class="p">}</span>
 
 <span class="kr">variable</span><span class="w"> </span><span class="nv">"target_cluster"</span><span class="w"> </span><span class="p">{</span>
@@ -4624,7 +4646,7 @@
 
 <span class="c1"># libvirt provider</span>
 <span class="kr">provider</span><span class="w"> </span><span class="nv">"libvirt"</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="na">uri</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"qemu+tcp://&lt;libvirt-host&gt;/system"</span>
+<span class="w">  </span><span class="na">uri</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nv">var.libvirt_uri</span>
 <span class="p">}</span>
 
 <span class="c1"># Proxmox provider</span>
@@ -4668,7 +4690,7 @@
 <span class="w">      </span><span class="na">domain</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="s2">"internal"</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">    </span><span class="nb">network_interface</span><span class="w"> </span><span class="p">{</span>
-<span class="w">      </span><span class="na">ipv4_address</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"10.10.0.${100 + count.index}"</span>
+<span class="w">      </span><span class="na">ipv4_address</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"${var.ip_base}.${var.ip_start + count.index}"</span>
 <span class="w">      </span><span class="na">ipv4_netmask</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="m">24</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="w">    </span><span class="na">dns_suffix_list</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"internal"</span><span class="p">]</span>
@@ -4701,14 +4723,14 @@
 <span class="kr">resource</span><span class="w"> </span><span class="nc">"libvirt_volume"</span><span class="w"> </span><span class="nv">"disk"</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="na">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">var.node_count</span>
 <span class="w">  </span><span class="na">name</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"${var.target_cluster}-node-${count.index}-disk"</span>
-<span class="w">  </span><span class="na">size</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span>
+<span class="w">  </span><span class="na">size</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="m">100</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span><span class="w"> </span><span class="err">*</span><span class="w"> </span><span class="m">1024</span><span class="c1">  # 100 GiB in bytes (libvirt_volume size is in bytes)</span>
 <span class="w">  </span><span class="na">pool</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="s2">"default"</span>
 <span class="p">}</span>
 
 <span class="c1"># Proxmox VM resource</span>
 <span class="kr">resource</span><span class="w"> </span><span class="nc">"proxmox_vm_qemu"</span><span class="w"> </span><span class="nv">"vm"</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="na">count</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nv">var.node_count</span>
-<span class="w">  </span><span class="na">name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"${var.target-cluster}-node-${count.index}"</span>
+<span class="w">  </span><span class="na">name</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"${var.target_cluster}-node-${count.index}"</span>
 <span class="w">  </span><span class="na">desc</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"Provisioned by Terraform for ${var.target_cluster} cluster"</span>
 <span class="w">  </span><span class="na">target</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pve"</span>
 <span class="w">  </span><span class="na">node</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="s2">"pve-01"</span>
@@ -4809,6 +4831,12 @@
 <span class="kr">variable</span><span class="w"> </span><span class="nv">"proxmox_template_id"</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Proxmox VM template ID to clone"</span>
 <span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="p">}</span>
+
+<span class="kr">variable</span><span class="w"> </span><span class="nv">"libvirt_uri"</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"libvirt connection URI"</span>
+<span class="w">  </span><span class="na">type</span><span class="w">        </span><span class="o">=</span><span class="w"> </span><span class="kt">string</span>
+<span class="w">  </span><span class="na">default</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="s2">"qemu+tcp://localhost/system"</span>
 <span class="p">}</span>
 </code></pre></div>
 <h3 id="automationterraformterraformtfvarsexample"><code>automation/terraform/terraform.tfvars.example</code><a class="headerlink" href="#automationterraformterraformtfvarsexample" title="Permanent link">&para;</a></h3>
@@ -4987,7 +5015,10 @@ ssh<span class="w"> </span><span class="s2">"</span><span class="nv">$SSH_USER</
 <span class="k">if</span><span class="w"> </span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>dnf<span class="w"> </span><span class="p">&amp;</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span>
 <span class="w">  </span>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>qemu-kvm<span class="w"> </span>libvirt<span class="w"> </span>virt-install<span class="w"> </span>virt-top<span class="w"> </span>bridge-utils<span class="w">     </span>virt-viewer<span class="w"> </span>guestfs-tools<span class="w"> </span>libguestfs-tools
 <span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>libvirtd
-<span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>virtqd
+<span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>virtqemud
+<span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>virtnetworkd
+<span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>virtstoraged
+<span class="w">  </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>virtinterfaced
 
 <span class="c1"># Ubuntu/Debian</span>
 <span class="k">elif</span><span class="w"> </span><span class="nb">command</span><span class="w"> </span>-v<span class="w"> </span>apt-get<span class="w"> </span><span class="p">&amp;</span>&gt;/dev/null<span class="p">;</span><span class="w"> </span><span class="k">then</span>
@@ -5000,8 +5031,8 @@ ssh<span class="w"> </span><span class="s2">"</span><span class="nv">$SSH_USER</
 <span class="k">fi</span>
 
 <span class="c1"># Configure libvirt for UEFI + secure boot</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/libvirt/qemu.conf.d
-cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/libvirt/qemu.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/libvirt/virtqemud.conf.d
+cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/libvirt/virtqemud.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">security_driver = "none"</span>
 <span class="s">EOF</span>
 
@@ -5036,10 +5067,12 @@ sysctl<span class="w"> </span>-p<span class="w"> </span>/etc/sysctl.d/99-kvm-vir
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"==&gt; Configuring Proxmox VE storage"</span>
 
 <span class="c1"># Add local-lvm for VM disks (if not present)</span>
+<span class="c1"># WARNING: /dev/sdb is an example device. Adjust to your actual spare disk device.</span>
+<span class="c1"># Do NOT run pvcreate on a disk containing existing data.</span>
+<span class="nv">PV_DEVICE</span><span class="o">=</span><span class="s2">"</span><span class="si">${</span><span class="nv">PV_DEVICE</span><span class="k">:-</span><span class="p">/dev/sdb</span><span class="si">}</span><span class="s2">"</span>
 pvesm<span class="w"> </span>status<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-q<span class="w"> </span>local-lvm<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="o">{</span>
-<span class="w">  </span><span class="c1"># Assumes an extra disk is available; adjust device as needed</span>
-<span class="w">  </span>pvcreate<span class="w"> </span>/dev/sdb<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
-<span class="w">  </span>vgcreate<span class="w"> </span>pve-local-lvm<span class="w"> </span>/dev/sdb<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<span class="w">  </span>pvcreate<span class="w"> </span><span class="s2">"</span><span class="nv">$PV_DEVICE</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+<span class="w">  </span>vgcreate<span class="w"> </span>pve-local-lvm<span class="w"> </span><span class="s2">"</span><span class="nv">$PV_DEVICE</span><span class="s2">"</span><span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 <span class="w">  </span>pvesm<span class="w"> </span>add<span class="w"> </span>dir<span class="w"> </span>local-lvm<span class="w"> </span>--path<span class="w"> </span>/var/lib/vz/local-lvm<span class="w"> </span>--content<span class="w"> </span>images,rootdir<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 <span class="o">}</span>
 
@@ -5058,7 +5091,7 @@ cat<span class="w"> </span>~/.ssh/id_ed25519.pub<span class="w"> </span>&gt;&gt;
 chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/root/.ssh/authorized_keys
 
 <span class="c1"># Download Ubuntu 26.04 cloud image for templates</span>
-wget<span class="w"> </span>-q<span class="w"> </span>https://cloud-images.ubuntu.com/releases/26.04/release/ubuntu-26.04-server-cloudimg-amd64.img<span class="w">   </span>-O<span class="w"> </span>/var/lib/vz/template/iso/ubuntu-26.04-server-cloudimg-amd64.img<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+wget<span class="w"> </span>-q<span class="w"> </span>https://cloud-images.ubuntu.com/releases/resolute/release/ubuntu-26.04-server-cloudimg-amd64.img<span class="w">   </span>-O<span class="w"> </span>/var/lib/vz/template/iso/ubuntu-26.04-server-cloudimg-amd64.img<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
 
 <span class="nb">echo</span><span class="w"> </span><span class="s2">"==&gt; Proxmox VE host preparation complete"</span>
 </code></pre></div>
