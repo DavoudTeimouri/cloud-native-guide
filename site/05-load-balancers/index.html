@@ -23,7 +23,7 @@
     
     
       
-        <title>Load Balancers - Cloud-Native Guide</title>
+        <title>External Load Balancers - Cloud-Native Guide</title>
       
     
     
@@ -74,7 +74,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#load-balancers" class="md-skip">
+        <a href="#external-load-balancers" class="md-skip">
           Skip to content
         </a>
       
@@ -110,7 +110,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Load Balancers
+              External Load Balancers
             
           </span>
         </div>
@@ -1180,7 +1180,7 @@
   <span class="md-ellipsis">
     
   
-    Load Balancers
+    External Load Balancers
   
 
     
@@ -1196,7 +1196,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Load Balancers
+    External Load Balancers
   
 
           </label>
@@ -1217,62 +1217,6 @@
     
   
     Architecture
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="5.2-mgmt-cluster-lbs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Management Cluster Load Balancers
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="5.3-app-cluster-lbs/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Application Cluster Load Balancers
   
 
     
@@ -1608,6 +1552,62 @@
     
   
     Kubernetes Networking
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-kubernetes-infrastructure/6.17-mgmt-cluster-load-balancers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Management Cluster Load Balancers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06-kubernetes-infrastructure/6.18-app-cluster-load-balancers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Application Cluster Load Balancers
   
 
     
@@ -3971,10 +3971,10 @@
   
 
 
-<h1 id="load-balancers">Load Balancers<a class="headerlink" href="#load-balancers" title="Permanent link">&para;</a></h1>
-<p>Highly available load balancing architectures: Active/Active preferred, HAProxy/NGINX/other enterprise solutions, Keepalived VIP management, management-cluster and application-cluster LBs, native and container-based deployment.</p>
+<h1 id="external-load-balancers">External Load Balancers<a class="headerlink" href="#external-load-balancers" title="Permanent link">&para;</a></h1>
+<p>Highly available external load balancing architectures: Active/Active preferred, HAProxy/NGINX/other enterprise solutions, Keepalived VIP management, native and container-based deployment.</p>
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Document load balancing for the Cloud-Native stack, including management-cluster LBs (K8s API, Rancher, Argo CD, monitoring), application-cluster LBs, deployment methods (native and Docker Compose), HA, health checks, TLS, and failover testing.</p>
+<p>Document external load balancing for the Cloud-Native stack, including deployment methods (native and Docker Compose), HA, health checks, TLS, and failover testing. Management-cluster and application-cluster load balancers are covered under Kubernetes.</p>
 <h2 id="subsections">Subsections<a class="headerlink" href="#subsections" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3987,14 +3987,6 @@
 <tr>
 <td><a href="5.1-architecture/">Architecture</a></td>
 <td>HA load balancing; Active/Active vs Active/Standby VIP; HAProxy, NGINX, Keepalived VIP management/failover</td>
-</tr>
-<tr>
-<td><a href="5.2-mgmt-cluster-lbs/">Management Cluster Load Balancers</a></td>
-<td>At least two LB nodes for mgmt clusters; K8s API, Rancher, Argo CD, monitoring, Grafana, Prometheus</td>
-</tr>
-<tr>
-<td><a href="5.3-app-cluster-lbs/">Application Cluster Load Balancers</a></td>
-<td>Optional dedicated LB pairs per app cluster; when dedicated vs shared is justified</td>
 </tr>
 <tr>
 <td><a href="5.4-deployment-methods/">Deployment Methods</a></td>
@@ -4010,7 +4002,7 @@
 <ul>
 <li>LB nodes prepared in <a href="../02-components/2.5-os-prep-by-role/">OS Preparation by Role</a>.</li>
 <li>Port/firewall requirements from <a href="../shared/network-matrix/">shared network matrix</a>.</li>
-<li>LBs expose management/monitoring services from <a href="../06-kubernetes-infrastructure/6.12-monitoring-and-logging/">Kubernetes (6.13 Monitoring &amp; Logging)</a>.</li>
+<li>Management-cluster and application-cluster LBs under <a href="../06-kubernetes-infrastructure/">Kubernetes</a>.</li>
 </ul>
 
 

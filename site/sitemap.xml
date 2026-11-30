@@ -149,14 +149,6 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/05-load-balancers/5.2-mgmt-cluster-lbs/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/05-load-balancers/5.3-app-cluster-lbs/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
          <loc>https://davoudteimouri.github.io/cloud-native-guide/05-load-balancers/5.4-deployment-methods/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
@@ -198,6 +190,14 @@
     </url>
     <url>
          <loc>https://davoudteimouri.github.io/cloud-native-guide/06-kubernetes-infrastructure/6.16-validation-and-acceptance-testing/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://davoudteimouri.github.io/cloud-native-guide/06-kubernetes-infrastructure/6.17-mgmt-cluster-load-balancers/</loc>
+         <lastmod>2026-11-30</lastmod>
+    </url>
+    <url>
+         <loc>https://davoudteimouri.github.io/cloud-native-guide/06-kubernetes-infrastructure/6.18-app-cluster-load-balancers/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>

@@ -1,18 +1,16 @@
-# Load Balancers
+# External Load Balancers
 
-Highly available load balancing architectures: Active/Active preferred, HAProxy/NGINX/other enterprise solutions, Keepalived VIP management, management-cluster and application-cluster LBs, native and container-based deployment.
+Highly available external load balancing architectures: Active/Active preferred, HAProxy/NGINX/other enterprise solutions, Keepalived VIP management, native and container-based deployment.
 
 ## Purpose
 
-Document load balancing for the Cloud-Native stack, including management-cluster LBs (K8s API, Rancher, Argo CD, monitoring), application-cluster LBs, deployment methods (native and Docker Compose), HA, health checks, TLS, and failover testing.
+Document external load balancing for the Cloud-Native stack, including deployment methods (native and Docker Compose), HA, health checks, TLS, and failover testing. Management-cluster and application-cluster load balancers are covered under Kubernetes.
 
 ## Subsections
 
 | Subsection | Covers |
 |---|---|
 | [Architecture](5.1-architecture.md) | HA load balancing; Active/Active vs Active/Standby VIP; HAProxy, NGINX, Keepalived VIP management/failover |
-| [Management Cluster Load Balancers](5.2-mgmt-cluster-lbs.md) | At least two LB nodes for mgmt clusters; K8s API, Rancher, Argo CD, monitoring, Grafana, Prometheus |
-| [Application Cluster Load Balancers](5.3-app-cluster-lbs.md) | Optional dedicated LB pairs per app cluster; when dedicated vs shared is justified |
 | [Deployment Methods](5.4-deployment-methods.md) | Native and container-based deployment; Docker Compose preferred for container examples |
 | [Configuration & Operations](5.5-configuration-operations.md) | HA config, health checks, TLS, backend config, timeouts, connection limits, observability, failover testing, backup, troubleshooting, upgrades |
 
@@ -20,4 +18,4 @@ Document load balancing for the Cloud-Native stack, including management-cluster
 
 - LB nodes prepared in [OS Preparation by Role](../02-components/2.5-os-prep-by-role.md).
 - Port/firewall requirements from [shared network matrix](../shared/network-matrix/).
-- LBs expose management/monitoring services from [Kubernetes (6.13 Monitoring & Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md).
+- Management-cluster and application-cluster LBs under [Kubernetes](../06-kubernetes-infrastructure/).

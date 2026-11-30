@@ -21,5 +21,5 @@ Document controlled infrastructure growth: adding servers/VMs, expanding K8s clu
 
 - [Operating Systems (2.1)](../02-components/2.1-operating-systems.md)
 - [Software-Defined Storage (7.7 Maintenance and Data Protection)](../07-software-defined-storage/7.7-maintenance-and-data-protection.md)
-- [Load Balancers (5.3 Application Cluster Load Balancers)](../05-load-balancers/5.3-app-cluster-lbs.md)
+- [Kubernetes (6.18 Application Cluster Load Balancers)](../06-kubernetes-infrastructure/6.18-app-cluster-load-balancers.md)
 - [Shared version & compatibility matrix](../shared/matrices/version-matrix/index.md)
