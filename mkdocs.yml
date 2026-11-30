@@ -55,19 +55,17 @@ nav:
       - Infrastructure Components: 01-overview-and-architecture/1.7-infrastructure-components.md
       - Technologies & Alternatives: 01-overview-and-architecture/1.8-technologies-and-alternatives.md
       - Standards & Best Practices: 01-overview-and-architecture/1.9-standards-and-best-practices.md
-  - Components:
+  - Installation & Configuration:
       - Operating Systems: 02-components/2.1-operating-systems.md
       - Physical vs Virtual Machines: 02-components/2.2-physical-vs-vm.md
       - Physical Infrastructure Preparation: 02-components/2.3-physical-infra-prep.md
       - Virtualization Platform Preparation: 02-components/2.4-virtualization-prep.md
       - OS Preparation by Role: 02-components/2.5-os-prep-by-role.md
-      - Operation & Management Servers: 02-components/2.6-operation-mgmt-servers.md
-      - Kubernetes Nodes: 02-components/2.7-kubernetes-nodes.md
-      - Ceph & Storage Nodes: 02-components/2.8-ceph-storage-nodes.md
-      - Load Balancer Nodes: 02-components/2.9-lb-nodes.md
-      - Repository & Registry Manager Servers: 02-components/2.10-repo-registry-servers.md
-      - GitLab Server: 02-components/2.11-gitlab-server.md
-      - Other Infrastructure Components: 02-components/2.12-other-infra.md
+  - Operation Servers & GitLab:
+      - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
+      - Required Tools: 04-operation-servers/4.2-required-tools.md
+      - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
+      - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
   - Repository & Registry Management:
       - Architecture: 03-repository-registry/3.1-architecture.md
       - Platform Selection: 03-repository-registry/3.2-platform-selection.md
@@ -76,11 +74,6 @@ nav:
       - Reverse Proxy Architecture: 03-repository-registry/3.5-reverse-proxy.md
       - Client Configuration: 03-repository-registry/3.6-client-config.md
       - Validation & Operations: 03-repository-registry/3.7-validation-operations.md
-  - Operation Servers & GitLab:
-      - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
-      - Required Tools: 04-operation-servers/4.2-required-tools.md
-      - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
-      - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
       - GitLab: 04-operation-servers/4.5-gitlab.md
   - Load Balancers:
       - Architecture: 05-load-balancers/5.1-architecture.md

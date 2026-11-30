@@ -69,18 +69,6 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.10-repo-registry-servers/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.11-gitlab-server/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.12-other-infra/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
          <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.2-physical-vs-vm/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
@@ -94,22 +82,6 @@
     </url>
     <url>
          <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.5-os-prep-by-role/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.6-operation-mgmt-servers/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.7-kubernetes-nodes/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.8-ceph-storage-nodes/</loc>
-         <lastmod>2026-11-30</lastmod>
-    </url>
-    <url>
-         <loc>https://davoudteimouri.github.io/cloud-native-guide/02-components/2.9-lb-nodes/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
