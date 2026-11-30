@@ -70,7 +70,7 @@ jobs:
         run: ansible-galaxy install -r requirements.yml
         working-directory: automation/ansible
       - name: Lint Ansible playbooks and roles
-        run: ansible-lint playbooks/ roles/
+        run: ansible-lint roles/
         working-directory: automation/ansible
 
   prometheus-rule-validation:

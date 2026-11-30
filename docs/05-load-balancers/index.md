@@ -3,6 +3,7 @@
 Highly available load balancing architectures: Active/Active preferred, HAProxy/NGINX/other enterprise solutions, Keepalived VIP management, management-cluster and application-cluster LBs, native and container-based deployment.
 
 ## Purpose
+
 Document load balancing for the Cloud-Native stack, including management-cluster LBs (K8s API, Rancher, Argo CD, monitoring), application-cluster LBs, deployment methods (native and Docker Compose), HA, health checks, TLS, and failover testing.
 
 ## Subsections
@@ -16,6 +17,7 @@ Document load balancing for the Cloud-Native stack, including management-cluster
 | [Configuration & Operations](5.5-configuration-operations.md) | HA config, health checks, TLS, backend config, timeouts, connection limits, observability, failover testing, backup, troubleshooting, upgrades |
 
 ## Cross-references
-- LB nodes prepared in [Components (2.9 Load Balancer Nodes)]().
+
+- LB nodes prepared in [OS Preparation by Role](../02-components/2.5-os-prep-by-role.md).
 - Port/firewall requirements from [shared network matrix](../shared/network-matrix/).
 - LBs expose management/monitoring services from [Kubernetes (6.13 Monitoring & Logging)](../06-kubernetes-infrastructure/6.13-monitoring-and-logging.md).

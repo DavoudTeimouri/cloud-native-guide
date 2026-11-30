@@ -12,7 +12,7 @@
   when: ansible_os_family != "Windows"
 
 - name: Configure Velero schedule for application namespaces
-  kubernetes.core.k8s_info:
+  kubernetes.core.k8s:
     api_version: velero.io/v1
     kind: Schedule
     name: "daily-backup"

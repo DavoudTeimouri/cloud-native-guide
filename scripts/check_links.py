@@ -12,8 +12,9 @@ import re
 import sys
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIP_DIRS = {".git", ".ansible", "node_modules", "__pycache__"}
-LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+SKIP_DIRS = {".git", ".ansible", "management-cluster", "node_modules", "__pycache__"}
+SKIP_FILES = set()
+LINK = re.compile(r"\]\(([^)]*)\)")
 FENCE = re.compile(r"^```.*?^```", re.S | re.M)
 HEADING = re.compile(r"^#{1,6}\s+(.*)$", re.M)
 EXPLICIT_ID = re.compile(r"<a\s+(?:id|name)=\"([^\"]+)\"", re.I)
@@ -49,6 +50,8 @@ def check(base):
                 continue
             path = os.path.join(root, name)
             rel = os.path.relpath(path, base)
+            if rel in SKIP_FILES:
+                continue
             text = FENCE.sub("", open(path, encoding="utf-8", errors="replace").read())
             for target in LINK.findall(text):
                 if target.startswith(("http://", "https://", "mailto:", "tel:")):

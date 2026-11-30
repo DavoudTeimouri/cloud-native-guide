@@ -1,6 +1,6 @@
 # Rancher Workload Scheduling
 
-[Previous step](../rancher/rancher.md) | [Next step](../../kubespray/kubespray-deployment.md]
+[Previous step](../rancher/rancher.md)
 
 ## A. Purpose and scope
 
@@ -327,4 +327,4 @@ spec:
 - **Verify scheduling with `kubectl describe pod <pod-name> --field-selector=status.phase=Pending`** to understand why a pod is not scheduling.
 
 ---
-[Previous step](../rancher/rancher.md) | [Next step](../../kubespray/kubespray-deployment.md)
+[Previous step](../rancher/rancher.md)

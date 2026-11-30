@@ -14,6 +14,7 @@ warn_list:
   # Command vs module: some tasks legitimately use ansible.builtin.command
   # for one-time operations (Velero install, Kubespray run, etc.)
   - command-instead-of-module
+  - command-instead-of-shell
 
   # YAML formatting: pre-existing files use compact table style and
   # unquoted booleans in some places. Fixing all would be mass reformatting

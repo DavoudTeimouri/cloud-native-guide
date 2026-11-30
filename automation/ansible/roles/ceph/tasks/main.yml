@@ -51,8 +51,9 @@
       mgr modules = prometheus dashboard
 
 - name: Deploy Ceph monitor on first MON node
-  ansible.builtin.command: >
-    ceph-mon --mkfs -i {{ inventory_hostname }} --fsid {{ ceph_fsid }}
+  ansible.builtin.shell:
+    cmd: ceph-mon --mkfs -i {{ inventory_hostname }} --fsid {{ ceph_fsid }}
+    creates: "/var/lib/ceph/mon/ceph-{{ inventory_hostname }}/keyring"
   when: inventory_hostname in groups['ceph_mons'] | default([])
   delegate_to: "{{ inventory_hostname }}"
 
