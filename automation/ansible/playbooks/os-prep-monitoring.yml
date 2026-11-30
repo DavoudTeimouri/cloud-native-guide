@@ -43,7 +43,7 @@
         state: present
 
     - name: Enable and start node_exporter
-      ansible.posix.service:
+      ansible.builtin.service:
         name: prometheus-node-exporter
         state: started
         enabled: yes
@@ -70,20 +70,20 @@
                   - 'localhost:9100'
 
     - name: Enable and start Prometheus
-      ansible.posix.service:
+      ansible.builtin.service:
         name: prometheus
         state: started
         enabled: yes
 
     - name: Enable and start Grafana
-      ansible.posix.service:
+      ansible.builtin.service:
         name: grafana-server
         state: started
         enabled: yes
       ignore_errors: yes
 
     - name: Enable and start Alertmanager
-      ansible.posix.service:
+      ansible.builtin.service:
         name: alertmanager
         state: started
         enabled: yes

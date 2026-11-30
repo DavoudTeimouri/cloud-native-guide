@@ -3,8 +3,8 @@
   ansible.posix.firewalld:
     service: "{{ item }}"
     state: enabled
-    permanent: yes
-    immediate: yes
+    permanent: true
+    immediate: true
   loop:
     - ssh
     - dns
@@ -39,7 +39,7 @@
       }
 
 - name: Enable and start nftables
-  ansible.posix.service:
+  ansible.builtin.service:
     name: nftables
     state: started
-    enabled: yes
+    enabled: true

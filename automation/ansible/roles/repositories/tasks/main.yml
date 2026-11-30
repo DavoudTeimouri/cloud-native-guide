@@ -33,4 +33,5 @@
   ansible.builtin.lineinfile:
     path: /etc/dnf/dnf.conf
     line: "mirrorlist=0"
-    create: yes
+    create: true
+    mode: "0644"

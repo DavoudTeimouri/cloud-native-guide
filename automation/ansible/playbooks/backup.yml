@@ -1,6 +1,6 @@
 - name: Run backup and DR verification drills
   hosts: backup_nodes
-  become: yes
+  become: true
   vars_files:
     - group_vars/all/main.yml
     - group_vars/all/offline.yml
@@ -8,7 +8,7 @@
     - role: velero
   tasks:
     - name: Create Velero backup of application namespaces
-      community.kubernetes.k8s:
+      kubernetes.core.k8s:
         api_version: velero.io/v1
         kind: Backup
         name: "dr-drill-{{ ansible_date_time.iso8601_basic }}"

@@ -37,7 +37,7 @@
           driver: bridge
 
 - name: Start Harbor stack
-  community.general.docker_compose:
+  community.docker.docker_compose_v2:
     project_src: /opt/registry
     state: present
   when: inventory_hostname in groups['harbor_servers'] | default([])
@@ -68,7 +68,7 @@
           driver: bridge
 
 - name: Start Nexus stack
-  community.general.docker_compose:
+  community.docker.docker_compose_v2:
     project_src: /opt/nexus
     state: present
   when: inventory_hostname in groups['nexus_servers'] | default([])

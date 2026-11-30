@@ -29,7 +29,7 @@
             endpoint = ["https://harbor.internal:5000"]
 
     - name: Enable and start containerd
-      ansible.posix.service:
+      ansible.builtin.service:
         name: containerd
         state: started
         enabled: yes

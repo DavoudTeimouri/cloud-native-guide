@@ -34,8 +34,8 @@
   ansible.builtin.command:
     cmd: "{{ kubespray_venv }}/bin/ansible-playbook -i {{ kubespray_inventory_dir }} cluster.yml"
     chdir: "{{ kubespray_dir }}"
-  register: kubespray_run
-  changed_when: "'changed' in kubespray_run.stdout or 'ok' in kubespray_run.stdout"
+  register: kubernetes_kubespray_run
+  changed_when: "'changed' in kubernetes_kubespray_run.stdout or 'ok' in kubernetes_kubespray_run.stdout"
 
 - name: Apply kubectl cluster configuration to automation server
   ansible.builtin.copy:
@@ -44,4 +44,4 @@
     owner: "{{ admin_user }}"
     group: "{{ admin_user }}"
     mode: "0600"
-    remote_src: yes
+    remote_src: true

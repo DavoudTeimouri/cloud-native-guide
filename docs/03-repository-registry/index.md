@@ -21,4 +21,4 @@ Define how software artifacts (OS packages, container images, Helm charts, Git, 
 ## Cross-references
 
 - Consumes the [shared version & compatibility matrix](../shared/matrices/version-matrix/) for pinned artifact versions.
-- Referenced by [Components (2.10 Repo & Registry Manager Servers)](../02-components/2.10-repo-registry-servers.md) and [Operation Servers (4.4 Operational Workflows)](../04-operation-servers/4.4-operational-workflows.md).
+- Referenced by [Components (2.10 Repo & Registry Manager Servers)]() and [Operation Servers (4.4 Operational Workflows)](../04-operation-servers/4.4-operational-workflows.md).

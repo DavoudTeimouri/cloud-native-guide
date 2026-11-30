@@ -16,6 +16,6 @@ Document load balancing for the Cloud-Native stack, including management-cluster
 | [Configuration & Operations](5.5-configuration-operations.md) | HA config, health checks, TLS, backend config, timeouts, connection limits, observability, failover testing, backup, troubleshooting, upgrades |
 
 ## Cross-references
-- LB nodes prepared in [Components (2.9 Load Balancer Nodes)](../02-components/2.9-lb-nodes.md).
+- LB nodes prepared in [Components (2.9 Load Balancer Nodes)]().
 - Port/firewall requirements from [shared network matrix](../shared/network-matrix/).
 - LBs expose management/monitoring services from [Kubernetes (6.13 Monitoring & Logging)](../06-kubernetes-infrastructure/6.13-monitoring-and-logging.md).

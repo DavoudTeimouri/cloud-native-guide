@@ -1,6 +1,6 @@
 - name: Deploy GitLab (application + CI/CD)
   hosts: gitlab_servers
-  become: yes
+  become: true
   vars_files:
     - group_vars/all/main.yml
     - group_vars/all/offline.yml
@@ -11,8 +11,8 @@
     - name: Verify GitLab is reachable
       ansible.builtin.uri:
         url: "https://{{ gitlab_host }}/-/health"
-        return_content: yes
-        validate_certs: no
+        return_content: true
+        validate_certs: false
       register: gitlab_health
       changed_when: false
       failed_when: gitlab_health.status != 200

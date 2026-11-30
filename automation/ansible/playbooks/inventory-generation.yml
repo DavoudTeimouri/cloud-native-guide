@@ -1,6 +1,6 @@
 - name: Generate Kubespray inventory from Ansible inventory
   hosts: localhost
-  become: no
+  become: false
   vars_files:
     - group_vars/all/main.yml
     - group_vars/all/kubernetes.yml

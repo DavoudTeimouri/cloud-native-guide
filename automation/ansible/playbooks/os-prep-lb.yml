@@ -72,7 +72,7 @@
             # Server entries added by Kubespray/Ansible
 
     - name: Enable and start HAProxy
-      ansible.posix.service:
+      ansible.builtin.service:
         name: haproxy
         state: started
         enabled: yes
@@ -105,7 +105,7 @@
           }
 
     - name: Enable and start Keepalived
-      ansible.posix.service:
+      ansible.builtin.service:
         name: keepalived
         state: started
         enabled: yes

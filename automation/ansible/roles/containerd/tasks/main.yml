@@ -24,7 +24,7 @@
         options = { SystemdCgroup = true }
 
 - name: Ensure containerd service is running and enabled
-  ansible.posix.service:
+  ansible.builtin.service:
     name: containerd
     state: started
-    enabled: yes
+    enabled: true

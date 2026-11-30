@@ -80,7 +80,7 @@
       notify: restart chronyd
 
     - name: Enable and start chronyd
-      ansible.posix.service:
+      ansible.builtin.service:
         name: chronyd
         state: started
         enabled: yes
@@ -196,7 +196,7 @@
           }
 
     - name: Enable and start nftables
-      ansible.posix.service:
+      ansible.builtin.service:
         name: nftables
         state: started
         enabled: yes
@@ -207,7 +207,7 @@
         state: present
 
     - name: Enable and start auditd
-      ansible.posix.service:
+      ansible.builtin.service:
         name: auditd
         state: started
         enabled: yes
@@ -266,13 +266,13 @@
 
   handlers:
     - name: restart sshd
-      ansible.posix.service:
+      ansible.builtin.service:
         name: sshd
         state: restarted
       listen: restart sshd
 
     - name: restart chronyd
-      ansible.posix.service:
+      ansible.builtin.service:
         name: chronyd
         state: restarted
       listen: restart chronyd
@@ -282,7 +282,7 @@
       listen: restart systemd-resolved
 
     - name: restart dnf-automatic.timer
-      ansible.posix.service:
+      ansible.builtin.service:
         name: dnf-automatic.timer
         state: restarted
       listen: restart dnf-automatic.timer

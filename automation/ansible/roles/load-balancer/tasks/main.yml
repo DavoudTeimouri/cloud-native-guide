@@ -80,10 +80,10 @@
       }
 
 - name: Ensure HAProxy and Keepalived services are running
-  ansible.posix.service:
+  ansible.builtin.service:
     name: "{{ item }}"
     state: started
-    enabled: yes
+    enabled: true
   loop:
     - haproxy
     - keepalived

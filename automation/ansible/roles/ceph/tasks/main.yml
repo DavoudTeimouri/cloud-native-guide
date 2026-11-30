@@ -51,11 +51,8 @@
       mgr modules = prometheus dashboard
 
 - name: Deploy Ceph monitor on first MON node
-  community.general.ceph:
-    daemon: mon
-    cluster: ceph
-    config_overrides:
-      fsid: "{{ ceph_fsid }}"
+  ansible.builtin.command: >
+    ceph-mon --mkfs -i {{ inventory_hostname }} --fsid {{ ceph_fsid }}
   when: inventory_hostname in groups['ceph_mons'] | default([])
   delegate_to: "{{ inventory_hostname }}"
 
