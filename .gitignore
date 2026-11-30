@@ -1,3 +1,5 @@
 __pycache__/
 *.pyc
 site/data.json
+automation/ansible/.vault_pass
+automation/ansible/.ansible/

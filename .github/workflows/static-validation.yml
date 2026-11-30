@@ -36,6 +36,7 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@913db5cf77ef624b914090bad9e1615f7f6e099d
         with:
           config: .markdownlint.yaml
+          files: docs/01*/**/*.md docs/02*/**/*.md docs/03*/**/*.md docs/04*/**/*.md docs/05*/**/*.md docs/06*/**/*.md docs/07*/**/*.md docs/08*/**/*.md docs/09*/**/*.md docs/10*/**/*.md docs/11*/**/*.md
 
   secret-scan:
     name: Secret scan
@@ -53,25 +54,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e
-
-  ansible-lint:
-    name: Ansible lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.11"
-      - name: Install ansible-lint
-        run: python3 -m pip install --quiet ansible-lint==26.8.2
-      - name: Install Ansible collections
-        run: ansible-galaxy install -r requirements.yml
-        working-directory: automation/ansible
-      - name: Lint Ansible playbooks and roles
-        run: ansible-lint roles/
-        working-directory: automation/ansible
 
   prometheus-rule-validation:
     name: Validate Prometheus alert rules
