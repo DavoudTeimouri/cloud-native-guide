@@ -13,9 +13,9 @@ Production-oriented deployment and operations guide for on-premises, air-gapped 
 ## Numbered sections
 
 | Section | What it covers | Start here |
-|---|---|---|
+| --- | --- | --- |
 | **[Overview](01-overview-and-architecture/index.md)** | Orientation: architecture, sizing, network matrix, air-gapped models, repositories/registries, components, technologies, standards, design principles | [01-overview-and-architecture/index.md](01-overview-and-architecture/index.md) |
-| **[Components](02-components/index.md)** | Component preparation: operating systems, physical/virtual, hardware/virtualization, OS by role, operation servers, K8s nodes, Ceph/storage nodes, LB nodes, repo/registry servers, GitLab, other infra | [02-components/index.md](02-components/index.md) |
+| **[Installation & Configuration](02-components/index.md)** | Component preparation: operating systems, physical/virtual, hardware/virtualization, OS by role, operation servers, K8s nodes, Ceph/storage nodes, LB nodes, repo/registry servers, GitLab, other infra | [02-components/index.md](02-components/index.md) |
 | **[Repository & Registry Management](03-repository-registry/index.md)** | Upstream/downstream software distribution, platform selection, install, catalog, reverse proxy, client config, validation | [03-repository-registry/index.md](03-repository-registry/index.md) |
 | **[Operation Servers & GitLab](04-operation-servers/index.md)** | Mgmt/automation servers, tools, network access matrix, operational workflows, GitLab CI/CD | [04-operation-servers/index.md](04-operation-servers/index.md) |
 | **[Load Balancers](05-load-balancers/index.md)** | HA load balancing, mgmt + app cluster LBs, native/container deploy, config & operations | [05-load-balancers/index.md](05-load-balancers/index.md) |
