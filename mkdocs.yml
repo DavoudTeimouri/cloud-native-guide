@@ -63,6 +63,11 @@ nav:
       - OS & Role Preparation:
           - Operating Systems: 02-components/2.1-operating-systems.md
           - OS Preparation by Role: 02-components/2.5-os-prep-by-role.md
+      - Operation Servers:
+          - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
+          - Required Tools: 04-operation-servers/4.2-required-tools.md
+          - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
+          - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
       - Repository & Registry Management:
           - Architecture: 03-repository-registry/3.1-architecture.md
           - Platform Selection: 03-repository-registry/3.2-platform-selection.md
@@ -103,11 +108,6 @@ nav:
           - Other SDS Solutions: 07-software-defined-storage/7.5-other-sds-solutions.md
           - Monitoring & Logging: 07-software-defined-storage/7.6-monitoring-and-logging.md
           - Maintenance & Data Protection: 07-software-defined-storage/7.7-maintenance-and-data-protection.md
-      - Operation Servers:
-          - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
-          - Required Tools: 04-operation-servers/4.2-required-tools.md
-          - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
-          - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
   - Troubleshooting & Diagnostics:
       - Index: 08-troubleshooting-and-diagnostics/index.md
       - Operating Systems: 08-troubleshooting-and-diagnostics/08-operating-systems.md
