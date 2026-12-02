@@ -1505,17 +1505,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#api-gateway" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Gateway
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#control-data-plane-split" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4129,17 +4118,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#api-gateway" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        API Gateway
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#control-data-plane-split" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4219,12 +4197,6 @@
 <td>VRRP VIP management, failover</td>
 <td>Unicast peers, active/standby VIP</td>
 </tr>
-<tr>
-<td>API Gateway (Kong/Apigee/3scale)</td>
-<td>L7</td>
-<td>API management, auth, rate limiting, monetization</td>
-<td>External API consumers, developer portal, OAuth/OIDC</td>
-</tr>
 </tbody>
 </table>
 <h2 id="migration-between-external-load-balancers">Migration between external load balancers<a class="headerlink" href="#migration-between-external-load-balancers" title="Permanent link">&para;</a></h2>
@@ -4252,16 +4224,6 @@ curl<span class="w"> </span>-sk<span class="w"> </span>-H<span class="w"> </span
 <span class="c1"># 7. Decommission old LB</span>
 terraform<span class="w"> </span>destroy<span class="w"> </span>-target<span class="o">=</span>vsphere_virtual_machine.lb-old
 </code></pre></div>
-<h2 id="api-gateway">API Gateway<a class="headerlink" href="#api-gateway" title="Permanent link">&para;</a></h2>
-<p>API Gateway provides API management capabilities beyond simple L7 load balancing:</p>
-<ul>
-<li><strong>Authentication</strong>: OAuth 2.0, OIDC, API keys, JWT validation</li>
-<li><strong>Rate limiting</strong>: per-client, per-endpoint, per-time-window quotas</li>
-<li><strong>Transformation</strong>: request/response header and payload manipulation</li>
-<li><strong>Documentation</strong>: OpenAPI/Swagger publishing, developer portal</li>
-<li><strong>Monetization</strong>: usage-based billing, tiered access</li>
-</ul>
-<p>Recommended: Kong Gateway, 3scale, or Apigee (self-managed). Deploy behind the Tier 1 edge LB (HAProxy/NGINX) for TLS termination, then API Gateway for L7 API management.</p>
 <h2 id="control-data-plane-split">Control / data plane split<a class="headerlink" href="#control-data-plane-split" title="Permanent link">&para;</a></h2>
 <p>External edge VIPs are separate from the Kubernetes data-plane network. The control-plane VIP is separate from the data-plane network, so network misconfiguration is isolated to the affected pod or service; cluster-wide API access remains unaffected.</p>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>

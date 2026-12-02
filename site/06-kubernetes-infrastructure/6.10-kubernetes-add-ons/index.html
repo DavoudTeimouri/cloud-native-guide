@@ -1935,6 +1935,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#api-gateway-kongapigee3scale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Gateway (Kong/Apigee/3scale)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4073,6 +4084,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#api-gateway-kongapigee3scale" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API Gateway (Kong/Apigee/3scale)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#related" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4171,6 +4193,12 @@
 <td>Yes</td>
 <td>GPU workload management</td>
 </tr>
+<tr>
+<td>API Gateway (Kong/Apigee/3scale)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>API management, auth, rate limiting, monetization</td>
+</tr>
 </tbody>
 </table>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
@@ -4186,6 +4214,22 @@
 <li>Pin versions in shared version &amp; compatibility matrix.</li>
 <li>Missing chart reported, never downloaded silently.</li>
 </ul>
+<h2 id="api-gateway-kongapigee3scale">API Gateway (Kong/Apigee/3scale)<a class="headerlink" href="#api-gateway-kongapigee3scale" title="Permanent link">&para;</a></h2>
+<p>API Gateway provides API management capabilities beyond simple L7 load balancing. Deploy in-cluster for external API consumers.</p>
+<ul>
+<li><strong>Authentication</strong>: OAuth 2.0, OIDC, API keys, JWT validation</li>
+<li><strong>Rate limiting</strong>: per-client, per-endpoint, per-time-window quotas</li>
+<li><strong>Transformation</strong>: request/response header and payload manipulation</li>
+<li><strong>Documentation</strong>: OpenAPI/Swagger publishing, developer portal</li>
+<li><strong>Monetization</strong>: usage-based billing, tiered access</li>
+</ul>
+<p>Recommended: Kong Gateway, 3scale, or Apigee (self-managed). Deploy behind the Tier 1 edge LB (HAProxy/NGINX) for TLS termination, then API Gateway for L7 API management.</p>
+<p><strong>Customization hints:</strong>
+- Change chart version to match your pinned Kong/3scale/Apigee version
+- Set <code>external_url</code> to match your DNS name
+- Configure TLS certificates from internal CA/cert-manager
+- Adjust rate limits per client tier (free, paid, enterprise)
+- Enable OIDC integration with Keycloak for SSO</p>
 <h2 id="related">Related<a class="headerlink" href="#related" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../6.1-kubernetes-architecture/">Kubernetes Infrastructure (6.1 Kubernetes Architecture)</a></li>
