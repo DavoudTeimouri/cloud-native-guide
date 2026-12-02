@@ -55,19 +55,18 @@ nav:
       - Infrastructure Components: 01-overview-and-architecture/1.7-infrastructure-components.md
       - Technologies & Alternatives: 01-overview-and-architecture/1.8-technologies-and-alternatives.md
       - Standards & Best Practices: 01-overview-and-architecture/1.9-standards-and-best-practices.md
+  - Platform Preparation:
+      - Physical vs Virtual Machines: 02-components/2.2-physical-vs-vm.md
+      - Physical Infrastructure Preparation: 02-components/2.3-physical-infra-prep.md
+      - Virtualization Platform Preparation: 02-components/2.4-virtualization-prep.md
+  - Server Preparation:
+      - Operating Systems: 02-components/2.1-operating-systems.md
+      - OS Preparation by Role: 02-components/2.5-os-prep-by-role.md
+      - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
+      - Required Tools: 04-operation-servers/4.2-required-tools.md
+      - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
+      - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
   - Installation & Configuration:
-      - Infrastructure Platform:
-          - Physical vs Virtual Machines: 02-components/2.2-physical-vs-vm.md
-          - Physical Infrastructure Preparation: 02-components/2.3-physical-infra-prep.md
-          - Virtualization Platform Preparation: 02-components/2.4-virtualization-prep.md
-      - OS & Role Preparation:
-          - Operating Systems: 02-components/2.1-operating-systems.md
-          - OS Preparation by Role: 02-components/2.5-os-prep-by-role.md
-      - Operation Servers:
-          - Operation Server Architecture: 04-operation-servers/4.1-operation-server-architecture.md
-          - Required Tools: 04-operation-servers/4.2-required-tools.md
-          - Centralized Network Access Matrix: 04-operation-servers/4.3-centralized-network-access-matrix.md
-          - Operational Workflows: 04-operation-servers/4.4-operational-workflows.md
       - Repository & Registry Management:
           - Architecture: 03-repository-registry/3.1-architecture.md
           - Platform Selection: 03-repository-registry/3.2-platform-selection.md
@@ -77,10 +76,14 @@ nav:
           - Client Configuration: 03-repository-registry/3.6-client-config.md
           - Validation & Operations: 03-repository-registry/3.7-validation-operations.md
           - GitLab: 03-repository-registry/3.8-gitlab-server.md
-      - External Load Balancers:
-          - Architecture: 05-load-balancers/5.1-architecture.md
-          - Deployment Methods: 05-load-balancers/5.4-deployment-methods.md
-          - Configuration & Operations: 05-load-balancers/5.5-configuration-operations.md
+      - Software-Defined Storage:
+          - Architecture: 07-software-defined-storage/7.1-architecture.md
+          - Best Practices: 07-software-defined-storage/7.2-best-practices.md
+          - Storage Platform Selection: 07-software-defined-storage/7.3-storage-platform-selection.md
+          - Independent Ceph Deployment: 07-software-defined-storage/7.4-independent-ceph.md
+          - Other SDS Solutions: 07-software-defined-storage/7.5-other-sds-solutions.md
+          - Monitoring & Logging: 07-software-defined-storage/7.6-monitoring-and-logging.md
+          - Maintenance & Data Protection: 07-software-defined-storage/7.7-maintenance-and-data-protection.md
       - Kubernetes:
           - Architecture: 06-kubernetes-infrastructure/6.1-kubernetes-architecture.md
           - Deployment Methods: 06-kubernetes-infrastructure/6.2-deployment-methods.md
@@ -100,14 +103,10 @@ nav:
           - Deployment Governance & Auditing: 06-kubernetes-infrastructure/6.14-deployment-governance-and-auditing.md
           - Security & Identity: 06-kubernetes-infrastructure/6.15-security-and-identity.md
           - Validation & Acceptance Testing: 06-kubernetes-infrastructure/6.16-validation-and-acceptance-testing.md
-      - Software-Defined Storage:
-          - Architecture: 07-software-defined-storage/7.1-architecture.md
-          - Best Practices: 07-software-defined-storage/7.2-best-practices.md
-          - Storage Platform Selection: 07-software-defined-storage/7.3-storage-platform-selection.md
-          - Independent Ceph Deployment: 07-software-defined-storage/7.4-independent-ceph.md
-          - Other SDS Solutions: 07-software-defined-storage/7.5-other-sds-solutions.md
-          - Monitoring & Logging: 07-software-defined-storage/7.6-monitoring-and-logging.md
-          - Maintenance & Data Protection: 07-software-defined-storage/7.7-maintenance-and-data-protection.md
+      - External Load Balancers:
+          - Architecture: 05-load-balancers/5.1-architecture.md
+          - Deployment Methods: 05-load-balancers/5.4-deployment-methods.md
+          - Configuration & Operations: 05-load-balancers/5.5-configuration-operations.md
   - Troubleshooting & Diagnostics:
       - Index: 08-troubleshooting-and-diagnostics/index.md
       - Operating Systems: 08-troubleshooting-and-diagnostics/08-operating-systems.md
