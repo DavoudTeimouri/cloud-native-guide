@@ -57,3 +57,13 @@ variable "ntp_servers" {
   type        = list(string)
   default     = ["10.10.0.1", "10.10.0.2"]
 }
+
+variable "openstack_auth_url" {
+  description = "OpenStack Keystone authentication endpoint"
+  type        = string
+}
+
+variable "openstack_keypair" {
+  description = "OpenStack SSH keypair name for instances"
+  type        = string
+}

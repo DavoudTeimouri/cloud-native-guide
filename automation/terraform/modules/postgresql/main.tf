@@ -12,7 +12,7 @@ resource "openstack_compute_instance_v2" "postgresql_primary" {
   name       = "${var.cluster_name}-primary-${count.index + 1}"
   flavor_name = var.flavor
   image_name  = var.image
-  networks   = [{ name = var.network }]
+  networks   = [{ uuid = var.network }]
   key_pair   = var.ssh_key
 
   metadata = {

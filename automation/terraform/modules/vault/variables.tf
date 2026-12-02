@@ -123,3 +123,21 @@ variable "floating_ip_pool" {
   type        = string
   default     = "public"
 }
+
+variable "flavor" {
+  description = "OpenStack flavor for Vault nodes"
+  type        = string
+  default     = "m1.medium"
+}
+
+variable "image" {
+  description = "OpenStack image for Vault nodes"
+  type        = string
+  default     = "ubuntu-24.04"
+}
+
+variable "environment" {
+  description = "Target environment (staging/prod)"
+  type        = string
+  default     = "staging"
+}

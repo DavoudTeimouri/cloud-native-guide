@@ -5,8 +5,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir \
     pyyaml==6.0.2 \
     ansible-core==2.16.5 \
-    mkdocs \
-    markdownlint-cli2
+    mkdocs
 
 COPY . .
 

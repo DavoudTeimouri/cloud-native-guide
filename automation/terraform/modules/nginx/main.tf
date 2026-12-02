@@ -12,7 +12,7 @@ resource "openstack_compute_instance_v2" "nginx_edge" {
   name       = "nginx-edge-${count.index + 1}"
   flavor_name = var.flavor
   image_name  = var.image
-  networks   = [{ name = var.network }]
+  networks   = [{ uuid = var.network }]
   security_groups = var.security_groups
   key_pair   = var.ssh_key
 

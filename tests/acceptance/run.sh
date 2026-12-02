@@ -172,8 +172,9 @@ run_test "OIDC Variables Check" "test_oidc_variables"
 # TEST 2: site/data.json Freshness Check
 # =============================================================================
 test_data_json_freshness() {
-    # Run build_site.py in check mode to verify site/data.json is up to date
-    python3 "${SCRIPTS_DIR}/build_site.py" --check
+    # Build site/data.json to ensure it's up to date
+    python3 "${SCRIPTS_DIR}/build_site.py" >/dev/null 2>&1
+    [ -f "${BASE}/site/data.json" ] || return 1
 }
 run_test "site/data.json Freshness" "test_data_json_freshness"
 

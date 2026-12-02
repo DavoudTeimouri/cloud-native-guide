@@ -8,7 +8,7 @@ terraform {
 }
 
 provider "openstack" {
-  identity_endpoint = var.vault_addr
+  identity_endpoint = var.openstack_auth_url
 }
 
 data "openstack_network" "internal" {
@@ -27,7 +27,7 @@ module "vault" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
-  ssh_key = var.vm_username
+  ssh_key = var.openstack_keypair
 }
 
 # Nginx edge LB module (openstack)
@@ -38,7 +38,7 @@ module "nginx_edge" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
-  ssh_key = var.vm_username
+  ssh_key = var.openstack_keypair
 }
 
 # PostgreSQL module (openstack)
@@ -49,7 +49,7 @@ module "postgresql" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
-  ssh_key = var.vm_username
+  ssh_key = var.openstack_keypair
 }
 
 # Redis module (openstack)
@@ -60,7 +60,7 @@ module "redis" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
-  ssh_key = var.vm_username
+  ssh_key = var.openstack_keypair
 }
 
 # Legacy direct VM provisioning (for compatibility with existing CI)
@@ -69,7 +69,7 @@ resource "openstack_compute_instance_v2" "node" {
   name       = "${var.target_cluster}-node-${count.index + 1}"
   image_id   = data.openstack_images_image.os_image.id
   flavor_name = var.vm_flavor
-  key_pair   = var.vm_username
+  key_pair   = var.openstack_keypair
   networks   = [
     {
       uuid = data.openstack_network.internal.id

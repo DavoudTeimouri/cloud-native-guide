@@ -4,3 +4,7 @@ site/data.json
 automation/ansible/.vault_pass
 automation/ansible/.ansible/
 tests/acceptance/results.md
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup

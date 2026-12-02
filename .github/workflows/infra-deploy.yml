@@ -222,15 +222,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@b37e139e93e64a6f82553c12b8c8f718f5b5b1c9
-        with:
-          terraform_version: 1.9.x
-          terraform_wrapper: true
-
-      - name: Install jq
-        run: sudo apt-get update -y && sudo apt-get install -y jq
-
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -253,21 +244,6 @@ jobs:
           EOF
           chmod 600 vault.rc
 
-      - name: Download plan artifact and get node IPs
-        uses: actions/download-artifact@fa0a91b85d4f404e444e00e00597f372e0c73a25
-        with:
-          name: terraform-plan-${{ github.event.inputs.environment }}-${{ github.event.inputs.target_cluster }}
-          path: ${{ env.TERRAFORM_DIR }}
-
-      - name: Get node IPs from Terraform output
-        id: tfoutput
-        working-directory: ${{ env.TERRAFORM_DIR }}
-        run: |
-          terraform init -input=false
-          terraform workspace select ${{ github.event.inputs.environment }} 2>/dev/null || true
-          echo "new_node_ips=$(terraform output -json new_node_ips | jq -r '.[] | @json')" >> $GITHUB_OUTPUT
-          echo "new_node_names=$(terraform output -json new_node_names | jq -r '.[] | @json')" >> $GITHUB_OUTPUT
-
       - name: Configure SSH
         env:
           SSH_PRIVATE_KEY: ${{ secrets.ANSIBLE_SSH_PRIVATE_KEY }}
@@ -275,13 +251,13 @@ jobs:
           mkdir -p ~/.ssh
           echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          for ip in $(echo "${{ steps.tfoutput.outputs.new_node_ips }}" | jq -r '.[]'); do
+          for ip in $(echo "${{ needs.terraform-apply.outputs.new_node_ips }}" | jq -r '.[]'); do
             ssh-keyscan -H "$ip" >> ~/.ssh/known_hosts 2>/dev/null || true
           done
 
       - name: Wait for SSH readiness
         run: |
-          for ip in $(echo "${{ steps.tfoutput.outputs.new_node_ips }}" | jq -r '.[]'); do
+          for ip in $(echo "${{ needs.terraform-apply.outputs.new_node_ips }}" | jq -r '.[]'); do
             echo "Waiting for SSH on $ip..."
             for i in {1..30}; do
               if ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no ansible@$ip "echo ready" 2>/dev/null; then
@@ -295,8 +271,8 @@ jobs:
       - name: Generate dynamic inventory from Terraform
         id: inventory
         run: |
-          IPS=$(echo "${{ steps.tfoutput.outputs.new_node_ips }}" | jq -r '.[]')
-          NAMES=$(echo "${{ steps.tfoutput.outputs.new_node_names }}" | jq -r '.[]')
+          IPS=$(echo "${{ needs.terraform-apply.outputs.new_node_ips }}" | jq -r '.[]')
+          NAMES=$(echo "${{ needs.terraform-apply.outputs.new_node_names }}" | jq -r '.[]')
           cat > inventory.yml <<'EOF'
           all:
             hosts:
@@ -317,7 +293,7 @@ jobs:
 
       - name: Run Ansible base configuration
         run: |
-          source ../terraform/vault.rc
+          source vault.rc
           ansible-playbook -i inventory.yml playbooks/base.yml
 
       - name: Run Ansible hardening for Vault nodes
