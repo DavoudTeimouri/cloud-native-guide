@@ -1,0 +1,70 @@
+name: Terraform Policy-as-Code
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'automation/terraform/**'
+  pull_request:
+    paths:
+      - 'automation/terraform/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  opa-policy:
+    name: OPA Policy Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b37e139e93e64a6f82553c12b8c8f718f5b5b1c9
+        with:
+          terraform_version: 1.9.x
+
+      - name: Install OPA
+        run: |
+          wget -O opa https://openpolicyagent.org/downloads/v0.59.0/opa_linux_amd64_static
+          chmod +x opa
+          sudo mv opa /usr/local/bin/
+
+      - name: Terraform Init
+        working-directory: automation/terraform
+        run: terraform init -backend=false -input=false
+
+      - name: Terraform Plan to JSON
+        working-directory: automation/terraform
+        run: |
+          terraform plan \
+            -var="target_cluster=management" \
+            -var="node_count=1" \
+            -var="environment=staging" \
+            -var="vault_addr=https://vault.internal:8200" \
+            -var="openstack_auth_url=https://keystone.internal:5000/v3" \
+            -var="openstack_keypair=deploy-key" \
+            -out=tfplan.out -input=false -json > tfplan.json
+
+      - name: Convert Plan to OPA Input
+        working-directory: automation/terraform
+        run: python3 ../scripts/terraform/plan-to-opa.py
+
+      - name: Run OPA Policy Evaluation
+        working-directory: automation/terraform
+        run: |
+          opa eval --decision terraform/analysis \
+            --data policies/terraform/ \
+            --input tfplan.json \
+            --format pretty
+
+      - name: Fail on Policy Violations
+        working-directory: automation/terraform
+        run: |
+          opa eval --decision terraform/analysis \
+            --data policies/terraform/ \
+            --input tfplan.json \
+            --format values \
+            --fail-defined
