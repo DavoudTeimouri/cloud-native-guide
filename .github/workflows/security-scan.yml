@@ -1,0 +1,137 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+    inputs:
+      image_ref:
+        required: false
+        type: string
+        default: "ghcr.io/${{ github.repository }}:${{ github.sha }}"
+    secrets:
+      COSIGN_PRIVATE_KEY:
+        required: true
+      COSIGN_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+
+jobs:
+  gitleaks:
+    name: Secret scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Run Gitleaks
+        uses: gitleaks/gitleaks-action@v2.1.4
+        env:
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+
+  trivy-fs:
+    name: Filesystem vulnerability scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-fs-results.sarif'
+          severity: 'CRITICAL,HIGH'
+      - name: Upload Trivy FS scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-fs-results.sarif'
+
+  trivy-image:
+    name: Container image scan (Trivy)
+    runs-on: ubuntu-latest
+    needs: gitleaks
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Run Trivy image scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          image: ${{ inputs.image_ref }}
+          format: 'sarif'
+          output: 'trivy-image-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          ignore-unfixed: true
+      - name: Upload Trivy image scan results to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-image-results.sarif'
+
+  cosign-sign:
+    name: Cosign sign & SBOM attestation
+    runs-on: ubuntu-latest
+    needs: trivy-image
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@main
+      - name: Generate SBOM attestation (Syft)
+        run: |
+          cosign attestate syft ${{ inputs.image_ref }} \
+            --key ${{ secrets.COSIGN_PRIVATE_KEY }} \
+            --pass env:COSIGN_PASSWORD
+        env:
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+      - name: Sign container image
+        run: |
+          cosign sign ${{ inputs.image_ref }} \
+            --key ${{ secrets.COSIGN_PRIVATE_KEY }} \
+            --pass env:COSIGN_PASSWORD
+        env:
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+
+  cosign-verify:
+    name: Cosign verify signature & SBOM
+    runs-on: ubuntu-latest
+    needs: cosign-sign
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@main
+      - name: Verify image signature
+        run: |
+          cosign verify ${{ inputs.image_ref }} \
+            --key ${{ secrets.COSIGN_PUBLIC_KEY }}
+      - name: Verify SBOM attestation
+        run: |
+          cosign verify-attestation ${{ inputs.image_ref }} \
+            --type spdx \
+            --key ${{ secrets.COSIGN_PUBLIC_KEY }}
+
+  security-gate:
+    name: Security gate — aggregate all results
+    runs-on: ubuntu-latest
+    needs: [gitleaks, trivy-fs, trivy-image, cosign-sign, cosign-verify]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Security gate result
+        run: |
+          echo "Security gate passed — all scan stages completed successfully"
+          echo "Gitleaks: ${{ needs.gitleaks.result }}"
+          echo "Trivy FS: ${{ needs.trivy-fs.result }}"
+          echo "Trivy Image: ${{ needs.trivy-image.result }}"
+          echo "Cosign Sign: ${{ needs.cosign-sign.result }}"
+          echo "Cosign Verify: ${{ needs.cosign-verify.result }}"

@@ -1,0 +1,62 @@
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.internal:25'
+  smtp_from: 'alertmanager@cloud-native.internal'
+  smtp_require_tls: false
+
+route:
+  group_by: ['alertname', 'cluster', 'severity']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  receiver: 'team-infra'
+  routes:
+    - match:
+        severity: critical
+      receiver: 'team-infra-critical'
+      repeat_interval: 15m
+    - match:
+        service: vault
+      receiver: 'team-security'
+    - match:
+        service: ceph
+      receiver: 'team-storage'
+
+receivers:
+  - name: 'team-infra'
+    email_configs:
+      - to: 'infra-team@cloud-native.internal'
+    slack_configs:
+      - channel: '#alerts-infra'
+        send_resolved: true
+  - name: 'team-infra-critical'
+    email_configs:
+      - to: 'infra-team-critical@cloud-native.internal'
+        severity: 'critical'
+    slack_configs:
+      - channel: '#alerts-critical'
+        send_resolved: true
+  - name: 'team-security'
+    email_configs:
+      - to: 'security-team@cloud-native.internal'
+    slack_configs:
+      - channel: '#alerts-security'
+        send_resolved: true
+  - name: 'team-storage'
+    email_configs:
+      - to: 'storage-team@cloud-native.internal'
+    slack_configs:
+      - channel: '#alerts-storage'
+        send_resolved: true
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'cluster', 'service']
+  - source_match:
+      severity: 'warning'
+    target_match:
+      severity: 'info'
+    equal: ['alertname', 'cluster', 'service']

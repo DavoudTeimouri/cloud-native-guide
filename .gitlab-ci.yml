@@ -1,0 +1,132 @@
+stages:
+  - security-scan
+  - build
+  - test
+  - deploy-staging
+  - deploy-prod
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+  REGISTRY: ${CI_REGISTRY_IMAGE}
+  TERRAFORM_DIR: automation/terraform
+  ANSIBLE_DIR: automation/ansible
+
+default:
+  image: docker:stable
+  services:
+    - docker:20.10-dind
+
+.security_scan_template: &security_scan
+  stage: security-scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy fs --exit-code 1 --severity CRITICAL,HIGH --format sarif -o trivy-fs.sarif .
+    - trivy image --exit-code 1 --severity CRITICAL,HIGH --format sarif -o trivy-image.sarif ${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA}
+  artifacts:
+    paths:
+      - trivy-fs.sarif
+      - trivy-image.sarif
+    reports:
+      sast: trivy-fs.sarif
+      dependency_scanning: trivy-image.sarif
+  allow_failure: false
+
+security_scan:
+  <<: *security_scan
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+secret_scan:
+  stage: security-scan
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks detect --source . --report-format sarif --report-path gitleaks.sarif --exit-code 0
+  artifacts:
+    paths:
+      - gitleaks.sarif
+    reports:
+      secret_detection: gitleaks.sarif
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+build:
+  stage: build
+  image:
+    name: docker:stable
+    entrypoint: [""]
+  services:
+    - docker:20.10-dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker build -t ${REGISTRY}:${CI_COMMIT_SHA} -t ${REGISTRY}:latest .
+    - docker push ${REGISTRY}:${CI_COMMIT_SHA}
+    - docker push ${REGISTRY}:latest
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test:
+  stage: test
+  image:
+    name: python:3.11-slim
+  before_script:
+    - pip install pyyaml==6.0.2 ansible-core==2.16.5
+    - pip install markdownlint-cli2 2>/dev/null || true
+  script:
+    - python3 scripts/build_site.py
+    - python3 tests/test_repo_tools.py
+    - python3 scripts/check_links.py
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy_staging:
+  stage: deploy-staging
+  image:
+    name: hashicorp/terraform:1.9
+    entrypoint: [""]
+  services:
+    - docker:20.10-dind
+  before_script:
+    - apk add --no-cache ansible py3-pip
+    - pip install ansible==9.5.0 openstacksdk
+  script:
+    - cd ${TERRAFORM_DIR}
+    - terraform init -input=false
+    - terraform workspace select staging 2>/dev/null || terraform workspace new staging
+    - terraform plan -var="target_cluster=management" -var="node_count=2" -out=tfplan.out -input=false
+    - terraform apply -input=false tfplan.out
+  environment:
+    name: staging
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy_prod:
+  stage: deploy-prod
+  image:
+    name: hashicorp/terraform:1.9
+    entrypoint: [""]
+  services:
+    - docker:20.10-dind
+  before_script:
+    - apk add --no-cache ansible py3-pip
+    - pip install ansible==9.5.0 openstacksdk
+  script:
+    - cd ${TERRAFORM_DIR}
+    - terraform init -input=false
+    - terraform workspace select prod 2>/dev/null || terraform workspace new prod
+    - terraform plan -var="target_cluster=management" -var="node_count=3" -out=tfplan.out -input=false
+    - terraform apply -input=false tfplan.out
+  environment:
+    name: production
+    url: https://gitlab.${CI_PROJECT_PATH_SLUG}.example.com
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  when: manual
+  allow_failure: false

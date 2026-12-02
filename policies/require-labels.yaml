@@ -1,0 +1,84 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+  annotations:
+    policies.kyverno.io/title: Require Labels
+    policies.kyverno.io/category: Best Practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/subject: Labels
+    policies.kyverno.io/description: >-
+      Requires all Kubernetes resources to have specific labels for
+      governance, cost allocation, and operational visibility.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-app-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+                - Service
+                - Ingress
+                - ConfigMap
+                - Secret
+                - PersistentVolumeClaim
+      validate:
+        message: "Label 'app.kubernetes.io/name' is required"
+        pattern:
+          metadata:
+            labels:
+              app.kubernetes.io/name: "?*"
+    - name: require-version-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Label 'app.kubernetes.io/version' is required"
+        pattern:
+          metadata:
+            labels:
+              app.kubernetes.io/version: "?*"
+    - name: require-managed-by-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Label 'app.kubernetes.io/managed-by' is required"
+        pattern:
+          metadata:
+            labels:
+              app.kubernetes.io/managed-by: "?*"
+    - name: require-environment-label
+      match:
+        any:
+          - resources:
+              kinds:
+                - Namespace
+      validate:
+        message: "Namespace label 'environment' is required (values: development, staging, production)"
+        pattern:
+          metadata:
+            labels:
+              environment: "development|staging|production"

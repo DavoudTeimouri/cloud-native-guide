@@ -1,78 +1,300 @@
 groups:
-  - name: cluster.rules
+  - name: kubernetes.rules
     rules:
-      - alert: KubeAPIDown
-        expr: up{job="kubernetes-api"} == 0
-        for: 2m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Kubernetes API server down on {{ $labels.instance }}"
-          description: "The Kubernetes API server has been down for more than 2 minutes."
-
-      - alert: EtcdDown
-        expr: up{job="etcd"} == 0
-        for: 1m
-        labels:
-          severity: critical
-        annotations:
-          summary: "etcd instance down on {{ $labels.instance }}"
-          description: "etcd member {{ $labels.instance }} is unreachable."
-
-      - alert: NodeCPUUsageHigh
-        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High CPU usage on {{ $labels.instance }}"
-          description: "CPU usage is above 85% for 5 minutes."
-
-      - alert: NodeDiskUsageHigh
-        expr: (node_filesystem_size_bytes{mountpoint="/"} - node_filesystem_free_bytes{mountpoint="/"}) / node_filesystem_size_bytes{mountpoint="/"} * 100 > 80
-        for: 5m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High disk usage on {{ $labels.instance }}"
-          description: "Disk usage is above 80% on {{ $labels.instance }}."
-
-  - name: storage.rules
-    rules:
-      - alert: CephOsdDown
-        expr: ceph_osd_down{pool=~".*"} > 0
-        for: 1m
-        labels:
-          severity: critical
-        annotations:
-          summary: "Ceph OSD down on {{ $labels.instance }}"
-          description: "A Ceph OSD is down; CRUSH rebalancing may be in progress."
-
-      - alert: PVCNotBound
-        expr: kube_persistentvolumeclaim_status_phase{phase="Pending"} > 0
+      - alert: KubePodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "PVC not bound: {{ $labels.persistentvolumeclaim }}"
-          description: "PersistentVolumeClaim {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} is not bound."
+          summary: "Pod {{ $labels.pod }} is crash looping"
+          description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has restarted {{ $value }} times in the last 15 minutes."
 
-  - name: platform.rules
+      - alert: KubePodNotReady
+        expr: kube_pod_status_ready{condition="true"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pod {{ $labels.pod }} is not ready"
+          description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been not ready for more than 5 minutes."
+
+      - alert: KubeDeploymentReplicasMismatch
+        expr: kube_deployment_spec_replicas != kube_deployment_status_replicas_available
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Deployment {{ $labels.deployment }} replica mismatch"
+          description: "Deployment {{ $labels.deployment }} in namespace {{ $labels.namespace }} has not matched the expected number of replicas for more than 10 minutes."
+
+      - alert: KubeStatefulSetReplicasMismatch
+        expr: kube_statefulset_spec_replicas != kube_statefulset_status_replicas_ready
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "StatefulSet {{ $labels.statefulset }} replica mismatch"
+          description: "StatefulSet {{ $labels.statefulset }} in namespace {{ $labels.namespace }} has not matched the expected number of ready replicas."
+
+      - alert: KubeNodeNotReady
+        expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node {{ $labels.node }} is not ready"
+          description: "Node {{ $labels.node }} has been not ready for more than 5 minutes."
+
+      - alert: KubeNodeUnreachable
+        expr: kube_node_status_condition{condition="NodeUnreachable",status="true"} == 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node {{ $labels.node }} is unreachable"
+          description: "Node {{ $labels.node }} is unreachable."
+
+      - alert: KubeCPUOvercommit
+        expr: sum(kube_pod_container_resource_requests_cpu_cores) / sum(kube_node_status_allocatable_cpu_cores) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cluster CPU overcommitted"
+          description: "Cluster CPU requests exceed 85% of allocatable capacity."
+
+      - alert: KubeMemoryOvercommit
+        expr: sum(kube_pod_container_resource_requests_memory_bytes) / sum(kube_node_status_allocatable_memory_bytes) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cluster memory overcommitted"
+          description: "Cluster memory requests exceed 85% of allocatable capacity."
+
+  - name: etcd.rules
     rules:
-      - alert: ArgoCDApplicationNotHealthy
-        expr: argocd_app_info{sync_status="OutOfSync"} == 1
+      - alert: EtcdInsufficientMembers
+        expr: count(up{job="etcd"} == 1) < 3
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Etcd cluster has insufficient members"
+          description: "Etcd cluster has fewer than 3 members healthy, quorum is at risk."
+
+      - alert: EtcdHighDiskUsage
+        expr: etcd_db_size_bytes / etcd_server_quota_backend_bytes > 0.8
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "Argo CD application out of sync: {{ $labels.app }}"
-          description: "Application {{ $labels.app }} is OutOfSync."
+          summary: "Etcd disk usage is high"
+          description: "Etcd database size exceeds 80% of quota, compaction may be needed."
 
+      - alert: EtcdHighNumberOfLeaderChanges
+        expr: rate(etcd_server_leader_changes_seen_total[15m]) > 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Etcd experiencing frequent leader changes"
+          description: "Etcd has had {{ $value }} leader changes in the last 15 minutes, indicating instability."
+
+  - name: vault.rules
+    rules:
       - alert: VaultSealStatus
         expr: vault_seal_status == 1
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Vault is sealed on {{ $labels.instance }}"
-          description: "Vault instance {{ $labels.instance }} is sealed and cannot serve secrets."
+          summary: "Vault is sealed"
+          description: "Vault instance {{ $labels.instance }} is sealed and cannot service requests."
+
+      - alert: VaultHighFailoverCount
+        expr: rate(vault_failover_count[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Vault failover detected"
+          description: "Vault cluster has experienced {{ $value }} failover(s) in the last 15 minutes."
+
+      - alert: VaultHighLeaseCount
+        expr: vault_lease_count > 100000
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Vault lease count is high"
+          description: "Vault has {{ $value }} active leases, which may indicate lease renewal issues."
+
+  - name: haproxy.rules
+    rules:
+      - alert: HAProxyBackendDown
+        expr: haproxy_backend_status == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "HAProxy backend {{ $labels.backend }} is down"
+          description: "HAProxy backend {{ $labels.backend }} on frontend {{ $labels.frontend }} is not responding."
+
+      - alert: HAProxyHighSessionUsage
+        expr: haproxy_frontend_sessions_current / haproxy_frontend_sessions_limit > 0.8
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "HAProxy frontend {{ $labels.frontend }} session usage is high"
+          description: "HAProxy frontend {{ $labels.frontend }} is using more than 80% of session capacity."
+
+  - name: nginx.rules
+    rules:
+      - alert: NginxHighErrorRate
+        expr: rate(nginx_http_requests_total{status=~"5.."}[5m]) / rate(nginx_http_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nginx high error rate"
+          description: "Nginx is returning {{ $value | humanizePercentage }} 5xx errors over the last 5 minutes."
+
+      - alert: NginxUpstreamDown
+        expr: nginx_upstream_check_health == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nginx upstream {{ $labels.peer }} is down"
+          description: "Nginx upstream {{ $labels.peer }} in frontend {{ $labels.frontend }} failed health check."
+
+  - name: keepalived.rules
+    rules:
+      - alert: KeepalivedVIPNotMaster
+        expr: keepalived_vip_state != 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Keepalived VRRP instance {{ $labels.vip }} is not master"
+          description: "Keepalived instance {{ $labels.instance }} for VIP {{ $labels.vip }} is in backup state."
+
+      - alert: KeepalivedVIPFlapping
+        expr: changes(keepalived_vip_state[15m]) > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Keepalived VIP {{ $labels.vip }} is flapping"
+          description: "Keepalived VIP {{ $labels.vip }} has changed state {{ $value }} times in the last 15 minutes."
+
+  - name: ceph.rules
+    rules:
+      - alert: CephHealthError
+        expr: ceph_health_status == 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Ceph cluster health is in error state"
+          description: "Ceph cluster health status is ERROR, intervention required."
+
+      - alert: CephHealthWarning
+        expr: ceph_health_status == 2
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ceph cluster health is in warning state"
+          description: "Ceph cluster health status is WARNING."
+
+      - alert: CephOsdDown
+        expr: ceph_osd_down == 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ceph OSD {{ $labels.osd }} is down"
+          description: "Ceph OSD {{ $labels.osd }} on host {{ $labels.host }} is down."
+
+      - alert: CephOsdFull
+        expr: ceph_osd_utilization > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ceph OSD {{ $labels.osd }} is nearly full"
+          description: "Ceph OSD {{ $labels.osd }} is {{ $value | humanizePercentage }} full."
+
+  - name: nexus.harbor.rules
+    rules:
+      - alert: NexusDown
+        expr: nexus_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Nexus Repository is down"
+          description: "Nexus instance {{ $labels.instance }} is not responding."
+
+      - alert: HarborDown
+        expr: harbor_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Harbor Registry is down"
+          description: "Harbor instance {{ $labels.instance }} is not responding."
+
+      - alert: HarborHighDiskUsage
+        expr: harbor_registry_storage_used_bytes / harbor_registry_storage_total_bytes > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Harbor storage is nearly full"
+          description: "Harbor registry storage is {{ $value | humanizePercentage }} full."
+
+  - name: gitlab.rules
+    rules:
+      - alert: GitLabDown
+        expr: gitlab_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "GitLab is down"
+          description: "GitLab instance {{ $labels.instance }} is not responding."
+
+      - alert: GitLabHighErrorRate
+        expr: rate(gitlab_http_requests_total{status=~"5.."}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "GitLab high error rate"
+          description: "GitLab is returning {{ $value }} 5xx errors per second over the last 5 minutes."
+
+  - name: loadbalancer.rules
+    rules:
+      - alert: ExternalLBDown
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "External load balancer {{ $labels.instance }} is down"
+          description: "External load balancer {{ $labels.instance }} failed health probe."
+
+      - alert: MetalLBAddressPoolExhausted
+        expr: metallb_ipaddresspool_usage == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MetalLB address pool {{ $labels.name }} is exhausted"
+          description: "MetalLB address pool {{ $labels.name }} has no more available IPs."
+

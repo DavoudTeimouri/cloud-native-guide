@@ -1,0 +1,196 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: enforce-resource-limits
+  annotations:
+    policies.kyverno.io/title: Enforce Resource Limits
+    policies.kyverno.io/category: Resource Management
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Resource Quotas
+    policies.kyverno.io/description: >-
+      Requires all containers to specify CPU and memory resource requests and limits.
+      This prevents resource exhaustion and ensures fair scheduling across workloads.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-container-resource-requests
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+                - ReplicaSet
+      validate:
+        message: "All containers must specify CPU and memory requests"
+        deny:
+          conditions:
+            all:
+              - key: "{{ request.object.spec.containers[]?.resources.requests.cpu || request.object.spec.template.spec.containers[]?.resources.requests.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.cpu }}"
+                operator: NotExists
+              - key: "{{ request.object.spec.containers[]?.resources.requests.memory || request.object.spec.template.spec.containers[]?.resources.requests.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.memory }}"
+                operator: NotExists
+    - name: require-container-resource-limits
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+                - ReplicaSet
+      validate:
+        message: "All containers must specify CPU and memory limits"
+        deny:
+          conditions:
+            all:
+              - key: "{{ request.object.spec.containers[]?.resources.limits.cpu || request.object.spec.template.spec.containers[]?.resources.limits.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.cpu }}"
+                operator: NotExists
+              - key: "{{ request.object.spec.containers[]?.resources.limits.memory || request.object.spec.template.spec.containers[]?.resources.limits.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.memory }}"
+                operator: NotExists
+    - name: require-init-container-resource-requests
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "All init containers must specify CPU and memory requests"
+        deny:
+          conditions:
+            all:
+              - key: "{{ request.object.spec.initContainers[]?.resources.requests.cpu || request.object.spec.template.spec.initContainers[]?.resources.requests.cpu || request.object.spec.jobTemplate.spec.template.spec.initContainers[]?.resources.requests.cpu }}"
+                operator: NotExists
+              - key: "{{ request.object.spec.initContainers[]?.resources.requests.memory || request.object.spec.template.spec.initContainers[]?.resources.requests.memory || request.object.spec.jobTemplate.spec.template.spec.initContainers[]?.resources.requests.memory }}"
+                operator: NotExists
+    - name: require-init-container-resource-limits
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "All init containers must specify CPU and memory limits"
+        deny:
+          conditions:
+            all:
+              - key: "{{ request.object.spec.initContainers[]?.resources.limits.cpu || request.object.spec.template.spec.initContainers[]?.resources.limits.cpu || request.object.spec.jobTemplate.spec.template.spec.initContainers[]?.resources.limits.cpu }}"
+                operator: NotExists
+              - key: "{{ request.object.spec.initContainers[]?.resources.limits.memory || request.object.spec.template.spec.initContainers[]?.resources.limits.memory || request.object.spec.jobTemplate.spec.template.spec.initContainers[]?.resources.limits.memory }}"
+                operator: NotExists
+    - name: limit-cpu-request
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "CPU request must not exceed 4 cores per container"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.containers[]?.resources.requests.cpu || request.object.spec.template.spec.containers[]?.resources.requests.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.cpu }}"
+                operator: GreaterThan
+                value: "4"
+    - name: limit-memory-request
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Memory request must not exceed 8Gi per container"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.containers[]?.resources.requests.memory || request.object.spec.template.spec.containers[]?.resources.requests.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.memory }}"
+                operator: GreaterThan
+                value: "8Gi"
+    - name: limit-cpu-limit
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "CPU limit must not exceed 8 cores per container"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.containers[]?.resources.limits.cpu || request.object.spec.template.spec.containers[]?.resources.limits.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.cpu }}"
+                operator: GreaterThan
+                value: "8"
+    - name: limit-memory-limit
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "Memory limit must not exceed 16Gi per container"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.containers[]?.resources.limits.memory || request.object.spec.template.spec.containers[]?.resources.limits.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.memory }}"
+                operator: GreaterThan
+                value: "16Gi"
+    - name: enforce-limit-request-ratio
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+                - Deployment
+                - StatefulSet
+                - DaemonSet
+                - Job
+                - CronJob
+      validate:
+        message: "CPU limit must not exceed 2x CPU request; Memory limit must not exceed 2x Memory request"
+        deny:
+          conditions:
+            any:
+              - key: "{{ request.object.spec.containers[]?.resources.limits.cpu || request.object.spec.template.spec.containers[]?.resources.limits.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.cpu }}"
+                operator: GreaterThan
+                value: "{{ request.object.spec.containers[]?.resources.requests.cpu || request.object.spec.template.spec.containers[]?.resources.requests.cpu || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.cpu }} * 2"
+              - key: "{{ request.object.spec.containers[]?.resources.limits.memory || request.object.spec.template.spec.containers[]?.resources.limits.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.limits.memory }}"
+                operator: GreaterThan
+                value: "{{ request.object.spec.containers[]?.resources.requests.memory || request.object.spec.template.spec.containers[]?.resources.requests.memory || request.object.spec.jobTemplate.spec.template.spec.containers[]?.resources.requests.memory }} * 2"

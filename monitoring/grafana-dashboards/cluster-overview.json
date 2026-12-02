@@ -1,0 +1,31 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Cloud-Native Cluster Overview",
+    "tags": ["cluster", "overview"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "type": "stat",
+        "title": "CPU Usage",
+        "targets": [{"expr": "100 - (avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"}],
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}
+      },
+      {
+        "type": "stat",
+        "title": "Memory Usage",
+        "targets": [{"expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100"}],
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}
+      },
+      {
+        "type": "graph",
+        "title": "Pod Restarts",
+        "targets": [{"expr": "rate(kube_pod_container_status_restarts_total[5m])"}],
+        "gridPos": {"x": 0, "y": 8, "w": 24, "h": 8}
+      }
+    ],
+    "schemaVersion": 30,
+    "version": 1,
+    "refresh": "30s"
+  }
+}

@@ -1,0 +1,342 @@
+name: Infrastructure Deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        type: choice
+        required: true
+        options:
+          - staging
+          - prod
+      target_cluster:
+        description: 'Cluster to provision (management, application, storage, load-balancers, vault)'
+        type: choice
+        required: true
+        options:
+          - management
+          - application
+          - storage
+          - load-balancers
+          - vault
+      node_count:
+        description: 'Number of nodes to provision'
+        type: number
+        required: true
+        default: 1
+      tf_action:
+        description: 'Terraform action to perform'
+        type: choice
+        required: true
+        options:
+          - plan
+          - apply
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TERRAFORM_DIR: automation/terraform
+  ANSIBLE_DIR: automation/ansible
+
+jobs:
+  terraform-plan:
+    name: Terraform Plan (${{ github.event.inputs.environment }})
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ env.TERRAFORM_DIR }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b37e139e93e64a6f82553c12b8c8f718f5b5b1c9
+        with:
+          terraform_version: 1.9.x
+          terraform_wrapper: true
+
+      - name: Configure OpenStack credentials
+        env:
+          OS_AUTH_URL: ${{ secrets.OS_AUTH_URL }}
+          OS_USERNAME: ${{ secrets.OS_USERNAME }}
+          OS_PASSWORD: ${{ secrets.OS_PASSWORD }}
+          OS_PROJECT_NAME: ${{ secrets.OS_PROJECT_NAME }}
+          OS_PROJECT_DOMAIN_NAME: ${{ secrets.OS_PROJECT_DOMAIN_NAME }}
+          OS_USER_DOMAIN_NAME: ${{ secrets.OS_USER_DOMAIN_NAME }}
+          OS_REGION_NAME: ${{ secrets.OS_REGION_NAME }}
+        run: |
+          cat > openstack.rc <<EOF
+          export OS_AUTH_URL="${OS_AUTH_URL}"
+          export OS_USERNAME="${OS_USERNAME}"
+          export OS_PASSWORD="${OS_PASSWORD}"
+          export OS_PROJECT_NAME="${OS_PROJECT_NAME}"
+          export OS_PROJECT_DOMAIN_NAME="${OS_PROJECT_DOMAIN_NAME}"
+          export OS_USER_DOMAIN_NAME="${OS_USER_DOMAIN_NAME}"
+          export OS_REGION_NAME="${OS_REGION_NAME}"
+          export OS_INTERFACE=public
+          export OS_IDENTITY_API_VERSION=3
+          EOF
+          chmod 600 openstack.rc
+
+      - name: Configure Vault credentials
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          cat > vault.rc <<EOF
+          export VAULT_ADDR="${VAULT_ADDR}"
+          export VAULT_TOKEN="${VAULT_TOKEN}"
+          EOF
+          chmod 600 vault.rc
+
+      - name: Initialize Terraform
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform init -input=false
+
+      - name: Select or create workspace
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform workspace select ${{ github.event.inputs.environment }} 2>/dev/null || terraform workspace new ${{ github.event.inputs.environment }}
+
+      - name: Terraform Plan
+        id: tfplan
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform plan \
+            -var="target_cluster=${{ github.event.inputs.target_cluster }}" \
+            -var="node_count=${{ github.event.inputs.node_count }}" \
+            -out=tfplan.out \
+            -input=false
+
+      - name: Upload plan artifact
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a6839670c0d42e56c6ad7f68
+        with:
+          name: terraform-plan-${{ github.event.inputs.environment }}-${{ github.event.inputs.target_cluster }}
+          path: ${{ env.TERRAFORM_DIR }}/tfplan.out
+          retention-days: 7
+
+  terraform-apply:
+    name: Terraform Apply (${{ github.event.inputs.environment }})
+    needs: terraform-plan
+    if: github.event.inputs.tf_action == 'apply'
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ env.TERRAFORM_DIR }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@b37e139e93e64a6f82553c12b8c8f718f5b5b1c9
+        with:
+          terraform_version: 1.9.x
+          terraform_wrapper: true
+
+      - name: Configure OpenStack credentials
+        env:
+          OS_AUTH_URL: ${{ secrets.OS_AUTH_URL }}
+          OS_USERNAME: ${{ secrets.OS_USERNAME }}
+          OS_PASSWORD: ${{ secrets.OS_PASSWORD }}
+          OS_PROJECT_NAME: ${{ secrets.OS_PROJECT_NAME }}
+          OS_PROJECT_DOMAIN_NAME: ${{ secrets.OS_PROJECT_DOMAIN_NAME }}
+          OS_USER_DOMAIN_NAME: ${{ secrets.OS_USER_DOMAIN_NAME }}
+          OS_REGION_NAME: ${{ secrets.OS_REGION_NAME }}
+        run: |
+          cat > openstack.rc <<EOF
+          export OS_AUTH_URL="${OS_AUTH_URL}"
+          export OS_USERNAME="${OS_USERNAME}"
+          export OS_PASSWORD="${OS_PASSWORD}"
+          export OS_PROJECT_NAME="${OS_PROJECT_NAME}"
+          export OS_PROJECT_DOMAIN_NAME="${OS_PROJECT_DOMAIN_NAME}"
+          export OS_USER_DOMAIN_NAME="${OS_USER_DOMAIN_NAME}"
+          export OS_REGION_NAME="${OS_REGION_NAME}"
+          export OS_INTERFACE=public
+          export OS_IDENTITY_API_VERSION=3
+          EOF
+          chmod 600 openstack.rc
+
+      - name: Configure Vault credentials
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          cat > vault.rc <<EOF
+          export VAULT_ADDR="${VAULT_ADDR}"
+          export VAULT_TOKEN="${VAULT_TOKEN}"
+          EOF
+          chmod 600 vault.rc
+
+      - name: Download plan artifact
+        uses: actions/download-artifact@fa0a91b85d4f404e444e00e00597f372e0c73a25
+        with:
+          name: terraform-plan-${{ github.event.inputs.environment }}-${{ github.event.inputs.target_cluster }}
+          path: ${{ env.TERRAFORM_DIR }}
+
+      - name: Initialize Terraform
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform init -input=false
+
+      - name: Select workspace
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform workspace select ${{ github.event.inputs.environment }}
+
+      - name: Terraform Apply
+        run: |
+          source openstack.rc
+          source vault.rc
+          terraform apply -input=false tfplan.out
+
+      - name: Output new node IPs
+        id: tfoutput
+        run: |
+          source openstack.rc
+          source vault.rc
+          echo "new_node_ips=$(terraform output -json new_node_ips)" >> $GITHUB_OUTPUT
+          echo "new_node_names=$(terraform output -json new_node_names)" >> $GITHUB_OUTPUT
+
+  ansible-configure:
+    name: Ansible Configuration (${{ github.event.inputs.environment }})
+    needs: terraform-apply
+    if: github.event.inputs.tf_action == 'apply'
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    defaults:
+      run:
+        working-directory: ${{ env.ANSIBLE_DIR }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+
+      - name: Install Ansible and dependencies
+        run: |
+          python3 -m pip install --quiet ansible==9.5.0 ansible-core==2.16.5
+          python3 -m pip install --quiet openstacksdk==2.2.0 jmespath==1.0.1
+          ansible-galaxy collection install community.general openstack.cloud -p ./collections
+
+      - name: Configure Vault credentials
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+        run: |
+          cat > vault.rc <<EOF
+          export VAULT_ADDR="${VAULT_ADDR}"
+          export VAULT_TOKEN="${VAULT_TOKEN}"
+          EOF
+          chmod 600 vault.rc
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.ANSIBLE_SSH_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H $(terraform -chdir=../terraform output -json new_node_ips | jq -r '.[]') >> ~/.ssh/known_hosts 2>/dev/null || true
+
+      - name: Wait for SSH readiness
+        run: |
+          source ../terraform/openstack.rc
+          source ../terraform/vault.rc
+          for ip in $(terraform -chdir=../terraform output -json new_node_ips | jq -r '.[]'); do
+            echo "Waiting for SSH on $ip..."
+            for i in {1..30}; do
+              if ssh -o ConnectTimeout=5 -o StrictHostKeyChecking=no ansible@$ip "echo ready" 2>/dev/null; then
+                echo "SSH ready on $ip"
+                break
+              fi
+              sleep 10
+            done
+          done
+
+      - name: Generate dynamic inventory from Terraform
+        id: inventory
+        run: |
+          source ../terraform/openstack.rc
+          source ../terraform/vault.rc
+          IPS=$(terraform -chdir=../terraform output -json new_node_ips | jq -r '.[]')
+          NAMES=$(terraform -chdir=../terraform output -json new_node_names | jq -r '.[]')
+          cat > inventory.yml <<EOF
+          all:
+            hosts:
+          EOF
+          i=0
+          for ip in $IPS; do
+            name=$(echo "$NAMES" | sed -n "$((i+1))p")
+            cat >> inventory.yml <<EOF
+              $name:
+                ansible_host: $ip
+                ansible_user: ansible
+                ansible_ssh_private_key_file: ~/.ssh/id_ed25519
+                ansible_ssh_common_args: '-o StrictHostKeyChecking=no'
+            EOF
+            i=$((i+1))
+          done
+          cat inventory.yml
+
+      - name: Run Ansible base configuration
+        run: |
+          source ../terraform/vault.rc
+          ansible-playbook -i inventory.yml playbooks/base.yml
+
+      - name: Run Ansible hardening for Vault nodes
+        if: github.event.inputs.target_cluster == 'vault'
+        run: |
+          source ../terraform/vault.rc
+          ansible-playbook -i inventory.yml playbooks/base.yml --tags hardening
+
+      - name: Run Ansible Kubernetes configuration (if target_cluster is management/application)
+        if: github.event.inputs.target_cluster == 'management' || github.event.inputs.target_cluster == 'application'
+        run: |
+          source ../terraform/vault.rc
+          ansible-playbook -i inventory.yml playbooks/kubernetes.yml
+
+      - name: Run Ansible load balancer configuration (if target_cluster is load-balancers)
+        if: github.event.inputs.target_cluster == 'load-balancers'
+        run: |
+          source ../terraform/vault.rc
+          ansible-playbook -i inventory.yml playbooks/load-balancer.yml
+
+      - name: Run Ansible storage configuration (if target_cluster is storage)
+        if: github.event.inputs.target_cluster == 'storage'
+        run: |
+          source ../terraform/vault.rc
+          ansible-playbook -i inventory.yml playbooks/sds-ceph.yml
+
+      - name: Verify configuration
+        run: |
+          source ../terraform/vault.rc
+          ansible all -i inventory.yml -m ping
+
+  notify:
+    name: Notify Completion
+    needs: [terraform-plan, terraform-apply, ansible-configure]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Determine status
+        run: |
+          echo "Workflow completed with status: ${{ job.status }}"
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "✅ Infrastructure deployment successful"
+          else
+            echo "❌ Infrastructure deployment failed"
+          fi
