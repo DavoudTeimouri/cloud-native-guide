@@ -64,4 +64,4 @@ helm pull <chart>
 
 ## Related
 - [Repository & Registry Management](../03-repository-registry/index.md)
-- [Troubleshooting (08-certificates-and-tls.md)](08-certificates-and-tls.md)
+- [Troubleshooting (certificates-and-tls.md)](08-certificates-and-tls.md)

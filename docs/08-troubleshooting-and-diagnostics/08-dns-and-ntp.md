@@ -58,4 +58,4 @@ systemctl status chronyd
 - Monitor CoreDNS pod health
 
 ## Related
-- [Overview (1.4 Network Architecture and Access Matrix)](../01-overview-and-architecture/1.4-network-architecture-and-access-matrix.md)
+- [Overview (Network Architecture and Access Matrix)](../01-overview-and-architecture/1.4-network-architecture-and-access-matrix.md)

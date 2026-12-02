@@ -62,4 +62,4 @@ kubectl describe sa <sa>
 - Regular RBAC review; remove unused bindings
 
 ## Related
-- [Kubernetes Infrastructure (6.16 Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)
+- [Kubernetes Infrastructure (Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)

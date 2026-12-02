@@ -24,7 +24,7 @@ Kubernetes infrastructure: architecture, best practices, Kubespray deployment, m
 | [Validation & Acceptance Testing](6.16-validation-and-acceptance-testing.md) | HA, node failure, network, storage, DNS, ingress, backup/restore |
 
 ## Cross-references
-- [Overview (1.2 Reference Architectures)](../01-overview-and-architecture/1.2-reference-architectures.md)
-- [Load Balancers (5.1 Architecture)](../05-load-balancers/5.1-architecture.md)
-- [SDS (7.1 Architecture)](../07-software-defined-storage/7.1-architecture.md)
+- [Overview (Reference Architectures)](../01-overview-and-architecture/1.2-reference-architectures.md)
+- [Load Balancers (Architecture)](../05-load-balancers/5.1-architecture.md)
+- [SDS (Architecture)](../07-software-defined-storage/7.1-architecture.md)
 - [Shared version & compatibility matrix](../shared/matrices/version-matrix/index.md)

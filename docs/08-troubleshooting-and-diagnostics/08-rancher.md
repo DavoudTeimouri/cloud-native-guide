@@ -58,5 +58,5 @@ nc -zv rancher.management.internal 443
 - Monitor certificate expiry
 
 ## Related
-- [Kubernetes Infrastructure (6.8 Kubernetes Management Platform)](../06-kubernetes-infrastructure/6.6-kubernetes-management-platform.md)
-- [Kubernetes Infrastructure (6.9 Cluster Registration)](../06-kubernetes-infrastructure/6.8-kubernetes-networking.md)
+- [Kubernetes Infrastructure (Kubernetes Management Platform)](../06-kubernetes-infrastructure/6.6-kubernetes-management-platform.md)
+- [Kubernetes Infrastructure (Cluster Registration)](../06-kubernetes-infrastructure/6.8-kubernetes-networking.md)

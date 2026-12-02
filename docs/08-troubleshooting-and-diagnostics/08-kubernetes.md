@@ -76,5 +76,5 @@ skopeo inspect docker://<image>
 
 ## Related
 - [Kubernetes Infrastructure](../06-kubernetes-infrastructure/index.md)
-- [Troubleshooting (08-cni.md)](08-cni.md)
-- [Troubleshooting (08-csi.md)](08-csi.md)
+- [Troubleshooting (cni.md)](08-cni.md)
+- [Troubleshooting (csi.md)](08-csi.md)

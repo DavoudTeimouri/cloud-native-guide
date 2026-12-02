@@ -35,5 +35,5 @@ vault list pki/keys
 - Vault PKI issuing certificates successfully
 
 ## Related
-- [Kubernetes Infrastructure (6.16 Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)
-- [Troubleshooting (08-certificates-and-tls.md)](../08-troubleshooting-and-diagnostics/08-certificates-and-tls.md)
+- [Kubernetes Infrastructure (Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)
+- [Troubleshooting (certificates-and-tls.md)](../08-troubleshooting-and-diagnostics/08-certificates-and-tls.md)

@@ -46,8 +46,8 @@ kubectl -n kube-system get pods -l component=etcd --field-selector spec.nodeName
 
 ## Related
 
-- [Operating Systems (2.5 OS Preparation by Role)](../02-components/2.5-os-prep-by-role.md)
-- [Kubernetes Infrastructure (6.5 Application Cluster Deployment)](../06-kubernetes-infrastructure/6.4-app-cluster-deployment.md)
+- [Operating Systems (OS Preparation by Role)](../02-components/2.5-os-prep-by-role.md)
+- [Kubernetes Infrastructure (Application Cluster Deployment)](../06-kubernetes-infrastructure/6.4-app-cluster-deployment.md)
 
 ## Automation: scaling playbook
 

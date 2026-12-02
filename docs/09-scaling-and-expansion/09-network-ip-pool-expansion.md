@@ -26,4 +26,4 @@ kubectl patch ipaddresspool <pool> --type merge -p '{"spec":{"addresses":[["10.6
 
 ## Related
 - [Shared network matrix](../shared/network-matrix/index.md)
-- [Kubernetes (6.18 Application Cluster Load Balancers)](../06-kubernetes-infrastructure/6.18-app-cluster-load-balancers.md)
+- [Kubernetes (Application Cluster Load Balancers)](../06-kubernetes-infrastructure/6.18-app-cluster-load-balancers.md)

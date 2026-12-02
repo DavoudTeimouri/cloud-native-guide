@@ -35,6 +35,6 @@ checkov -d .
 - Monitoring dashboards/alerts reviewed and current
 
 ## Related
-- [Kubernetes Infrastructure (6.13 Monitoring and Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md)
-- [Kubernetes Infrastructure (6.14 Alert Management)](../06-kubernetes-infrastructure/6.13-alert-management.md)
-- [Kubernetes Infrastructure (6.16 Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)
+- [Kubernetes Infrastructure (Monitoring and Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md)
+- [Kubernetes Infrastructure (Alert Management)](../06-kubernetes-infrastructure/6.13-alert-management.md)
+- [Kubernetes Infrastructure (Security and Identity)](../06-kubernetes-infrastructure/6.15-security-and-identity.md)

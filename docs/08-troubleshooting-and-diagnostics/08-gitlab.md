@@ -63,4 +63,4 @@ gitlab-ctl status postgresql
 - Schedule regular backups; test restores
 
 ## Related
-- [Operational Management and GitLab (3.8 GitLab)](../03-repository-registry/3.8-gitlab-server.md)
+- [Operational Management and GitLab (GitLab)](../03-repository-registry/3.8-gitlab-server.md)

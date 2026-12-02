@@ -40,5 +40,5 @@ etcdctl endpoint health --cluster \
 - etcd healthy; readyz all ok
 
 ## Related
-- [Software-Defined Storage (7.6 Monitoring and Logging)](../07-software-defined-storage/7.6-monitoring-and-logging.md)
-- [Kubernetes Infrastructure (6.17 Validation and Acceptance Testing)](../06-kubernetes-infrastructure/6.16-validation-and-acceptance-testing.md)
+- [Software-Defined Storage (Monitoring and Logging)](../07-software-defined-storage/7.6-monitoring-and-logging.md)
+- [Kubernetes Infrastructure (Validation and Acceptance Testing)](../06-kubernetes-infrastructure/6.16-validation-and-acceptance-testing.md)

@@ -43,4 +43,4 @@ kubectl patch ipaddresspool <pool> --type merge -p '{"spec":{"addresses":[["10.6
 ## Related
 - [Repository & Registry Management](../03-repository-registry/index.md)
 - [Load Balancers and Traffic Management](../05-load-balancers/index.md)
-- [Kubernetes Infrastructure (6.13 Monitoring and Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md)
+- [Kubernetes Infrastructure (Monitoring and Logging)](../06-kubernetes-infrastructure/6.12-monitoring-and-logging.md)

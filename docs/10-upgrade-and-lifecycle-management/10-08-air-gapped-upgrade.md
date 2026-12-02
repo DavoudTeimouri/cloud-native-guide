@@ -33,8 +33,8 @@ helm upgrade <release> <chart> --version <new-version> -n <namespace>
 
 ## Related
 
-- [Overview (1.4 Air-Gapped & Disconnected Environments)](../01-overview-and-architecture/1.5-deployment-environments.md)
-- [Repository & Registry Management (3.4 Air-Gapped)](../03-repository-registry/3.4-repository-catalog.md)
+- [Overview (Air-Gapped & Disconnected Environments)](../01-overview-and-architecture/1.5-deployment-environments.md)
+- [Repository & Registry Management (Air-Gapped)](../03-repository-registry/3.4-repository-catalog.md)
 - [Shared version & compatibility matrix](../shared/matrices/version-matrix/index.md)
 
 ## Automation: upgrade playbook

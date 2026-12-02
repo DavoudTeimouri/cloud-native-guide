@@ -64,4 +64,4 @@ journalctl -u ceph-* -n 50
 
 ## Related
 - [Software-Defined Storage](../07-software-defined-storage/index.md)
-- [SDS (7.6 Monitoring and Logging)](../07-software-defined-storage/7.6-monitoring-and-logging.md)
+- [SDS (Monitoring and Logging)](../07-software-defined-storage/7.6-monitoring-and-logging.md)

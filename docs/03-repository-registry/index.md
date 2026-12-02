@@ -21,4 +21,4 @@ Define how software artifacts (OS packages, container images, Helm charts, Git, 
 ## Cross-references
 
 - Consumes the [shared version & compatibility matrix](../shared/matrices/version-matrix/) for pinned artifact versions.
-- Referenced by [OS Preparation by Role](../02-components/2.5-os-prep-by-role.md) and [Operation Servers (4.4 Operational Workflows)](../04-operation-servers/4.4-operational-workflows.md).
+- Referenced by [OS Preparation by Role](../02-components/2.5-os-prep-by-role.md) and [Operation Servers (Operational Workflows)](../04-operation-servers/4.4-operational-workflows.md).

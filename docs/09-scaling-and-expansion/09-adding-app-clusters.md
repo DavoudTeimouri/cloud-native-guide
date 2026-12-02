@@ -35,5 +35,5 @@ kubectl apply -f argocd-application.yaml -n argocd
 - Prometheus scrapes new cluster targets
 
 ## Related
-- [Kubernetes Infrastructure (6.6 Additional Application Clusters)](../06-kubernetes-infrastructure/6.5-additional-clusters.md)
-- [Kubernetes Infrastructure (6.9 Cluster Registration)](../06-kubernetes-infrastructure/6.8-kubernetes-networking.md)
+- [Kubernetes Infrastructure (Additional Application Clusters)](../06-kubernetes-infrastructure/6.5-additional-clusters.md)
+- [Kubernetes Infrastructure (Cluster Registration)](../06-kubernetes-infrastructure/6.8-kubernetes-networking.md)
