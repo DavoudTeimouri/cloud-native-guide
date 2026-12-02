@@ -4047,7 +4047,7 @@
 <td>Gateway PID</td>
 <td>/data/gateway.pid</td>
 <td>File</td>
-<td>pid:173, hermes_home:/opt/data</td>
+<td>pid:173, hermes_home:/workspace/data</td>
 </tr>
 <tr>
 <td>Gateway socket</td>
@@ -4118,11 +4118,11 @@
 </tbody>
 </table>
 <h2 id="hermes_home">HERMES_HOME<a class="headerlink" href="#hermes_home" title="Permanent link">&para;</a></h2>
-<p><strong>Not defined as an environment variable.</strong> Only <code>HOME=/root</code> and <code>HERMES_AGENT=true</code> are set. The gateway's pid file reports <code>hermes_home: /opt/data</code>, but <code>/opt/data</code> does not exist in this namespace. The actual data directory is <code>/data</code>.</p>
+<p><strong>Not defined as an environment variable.</strong> Only <code>HOME=/root</code> and <code>HERMES_AGENT=true</code> are set. The gateway's pid file reports <code>hermes_home: /workspace/data</code>, but <code>/workspace/data</code> does not exist in this namespace. The actual data directory is <code>/data</code>.</p>
 <h2 id="xdg-variables">XDG Variables<a class="headerlink" href="#xdg-variables" title="Permanent link">&para;</a></h2>
 <p><code>XDG_CONFIG_HOME</code> and <code>XDG_DATA_HOME</code> are not defined.</p>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
-<p>The Hermes runtime uses <code>/data</code> as its data directory (not <code>/opt/data</code> as the gateway pid file suggests). All configuration, cron, Kanban, and gateway state files are under <code>/data</code>. The workspace is <code>/workspace</code>, mounted read-write.</p>
+<p>The Hermes runtime uses <code>/data</code> as its data directory (not <code>/workspace/data</code> as the gateway pid file suggests). All configuration, cron, Kanban, and gateway state files are under <code>/data</code>. The workspace is <code>/workspace</code>, mounted read-write.</p>
 
 
 

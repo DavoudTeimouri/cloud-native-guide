@@ -4901,14 +4901,14 @@ systemctl<span class="w"> </span>status<span class="w"> </span>haproxy<span clas
 <h2 id="registry-repository-manager-nodes">Registry / repository manager nodes<a class="headerlink" href="#registry-repository-manager-nodes" title="Permanent link">&para;</a></h2>
 <p>Role-specific additions to the common baseline:</p>
 <ul>
-<li>Large disk for image layers (<code>/var/lib/registry</code> or <code>/opt/registry</code>)</li>
+<li>Large disk for image layers (<code>/var/lib/registry</code> or <code>/workspace/registry</code>)</li>
 <li>Backup configuration</li>
 <li>TLS certificates</li>
 </ul>
 <p><strong>Validation:</strong></p>
 <div class="highlight"><pre><span></span><code>chronyc<span class="w"> </span>tracking
 nft<span class="w"> </span>list<span class="w"> </span>ruleset
-df<span class="w"> </span>-h<span class="w"> </span>/var/lib/registry<span class="w">  </span><span class="c1"># or /opt/registry</span>
+df<span class="w"> </span>-h<span class="w"> </span>/var/lib/registry<span class="w">  </span><span class="c1"># or /workspace/registry</span>
 ls<span class="w"> </span>/etc/registry/certs/<span class="w">  </span><span class="c1"># or your cert path</span>
 </code></pre></div>
 <hr />
@@ -4929,7 +4929,7 @@ gitlab-ctl<span class="w"> </span>status
 <h2 id="automation-nodes">Automation nodes<a class="headerlink" href="#automation-nodes" title="Permanent link">&para;</a></h2>
 <p>Role-specific additions to the common baseline:</p>
 <ul>
-<li>Ansible venv at <code>/opt/ansible/venv</code></li>
+<li>Ansible venv at <code>/workspace/ansible/venv</code></li>
 <li>Collections from internal Galaxy mirror</li>
 <li>SSH keys for all managed nodes</li>
 <li><code>known_hosts</code> pre-populated</li>
@@ -4937,7 +4937,7 @@ gitlab-ctl<span class="w"> </span>status
 <p><strong>Validation:</strong></p>
 <div class="highlight"><pre><span></span><code>chronyc<span class="w"> </span>tracking
 nft<span class="w"> </span>list<span class="w"> </span>ruleset
-/opt/ansible/venv/bin/ansible<span class="w"> </span>--version
+/workspace/ansible/venv/bin/ansible<span class="w"> </span>--version
 ls<span class="w"> </span>/home/ansible/.ssh/known_hosts
 </code></pre></div>
 <hr />

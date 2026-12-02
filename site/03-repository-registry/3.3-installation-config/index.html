@@ -4629,8 +4629,8 @@ apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w">
 
 <span class="c1"># 3. Create installation directory</span>
 
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/registry/<span class="o">{</span>harbor,nexus,gitlab<span class="o">}</span>
-<span class="nb">cd</span><span class="w"> </span>/opt/registry
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/registry/<span class="o">{</span>harbor,nexus,gitlab<span class="o">}</span>
+<span class="nb">cd</span><span class="w"> </span>/workspace/registry
 
 <span class="c1"># 4. Set up internal CA certificates</span>
 
@@ -4768,11 +4768,11 @@ curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span
 <h3 id="option-a-docker-compose-preferred-for-air-gapped_1">Option A: Docker Compose (preferred for air-gapped)<a class="headerlink" href="#option-a-docker-compose-preferred-for-air-gapped_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create Nexus directory</span>
 
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/nexus/<span class="o">{</span>data,etc,logs<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/nexus/<span class="o">{</span>data,etc,logs<span class="o">}</span>
 
 <span class="c1"># 2. Configure Nexus</span>
 
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/etc/nexus.properties<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/nexus/etc/nexus.properties<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">application-port=8081</span>
 <span class="s">application-host=0.0.0.0</span>
 <span class="s">nexus-context-path=/nexus</span>
@@ -4786,7 +4786,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/etc/nexus.prop
 <span class="s">karaf.host=0.0.0.0</span>
 <span class="s">EOF</span>
 
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/etc/org.sonatype.nexus.repository.repository.factories-Repositories.cfg<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/nexus/etc/org.sonatype.nexus.repository.repository.factories-Repositories.cfg<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 
 <span class="s"># Repository configuration managed by Ansible</span>
 
@@ -4794,7 +4794,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/etc/org.sonaty
 
 <span class="c1"># 3. Docker Compose for Nexus</span>
 
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/nexus/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">version: '3.8'</span>
 
 <span class="s">services:</span>
@@ -4805,8 +4805,8 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/docker-compose
 <span class="s">    ports:</span>
 <span class="s">      - "8081:8081"</span>
 <span class="s">    volumes:</span>
-<span class="s">      - /opt/nexus/data:/nexus-data</span>
-<span class="s">      - /opt/nexus/etc:/nexus/etc</span>
+<span class="s">      - /workspace/nexus/data:/nexus-data</span>
+<span class="s">      - /workspace/nexus/etc:/nexus/etc</span>
 <span class="s">    environment:</span>
 <span class="s">      - NEXUS_CONTEXT=/nexus</span>
 <span class="s">    networks:</span>
@@ -4819,7 +4819,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nexus/docker-compose
 
 <span class="c1"># 4. Start Nexus</span>
 
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/nexus/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/nexus/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
 
 <span class="c1"># 5. Wait for Nexus to start (takes 2-5 minutes)</span>
 
@@ -4827,7 +4827,7 @@ sleep<span class="w"> </span><span class="m">120</span>
 
 <span class="c1"># 6. Get initial admin password</span>
 
-cat<span class="w"> </span>/opt/nexus/data/admin.password
+cat<span class="w"> </span>/workspace/nexus/data/admin.password
 </code></pre></div>
 <h3 id="option-b-native-rpm-installation-rhel-family">Option B: Native RPM installation (RHEL-family)<a class="headerlink" href="#option-b-native-rpm-installation-rhel-family" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Install Nexus RPM from internal mirror</span>
@@ -4836,15 +4836,15 @@ rpm<span class="w"> </span>-ivh<span class="w"> </span>https://nexus.internal/re
 
 <span class="c1"># 2. Configure Nexus</span>
 
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/sonatype/sonatype-work
-chown<span class="w"> </span>-R<span class="w"> </span>nexus:nexus<span class="w"> </span>/opt/sonatype
-chown<span class="w"> </span>-R<span class="w"> </span>nexus:nexus<span class="w"> </span>/opt/nexus
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/sonatype/sonatype-work
+chown<span class="w"> </span>-R<span class="w"> </span>nexus:nexus<span class="w"> </span>/workspace/sonatype
+chown<span class="w"> </span>-R<span class="w"> </span>nexus:nexus<span class="w"> </span>/workspace/nexus
 
 <span class="c1"># 3. Edit Nexus properties</span>
 
-sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/#application-port=8081/application-port=8081/'</span><span class="w"> </span>/opt/nexus/bin/nexus.vmoptions
-sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/-Xms1200M/-Xms2G/'</span><span class="w"> </span>/opt/nexus/bin/nexus.vmoptions
-sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/-Xmx1200M/-Xmx4G/'</span><span class="w"> </span>/opt/nexus/bin/nexus.vmoptions
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/#application-port=8081/application-port=8081/'</span><span class="w"> </span>/workspace/nexus/bin/nexus.vmoptions
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/-Xms1200M/-Xms2G/'</span><span class="w"> </span>/workspace/nexus/bin/nexus.vmoptions
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/-Xmx1200M/-Xmx4G/'</span><span class="w"> </span>/workspace/nexus/bin/nexus.vmoptions
 
 <span class="c1"># 4. Start Nexus</span>
 
@@ -4852,7 +4852,7 @@ systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> 
 
 <span class="c1"># 5. Wait and get password</span>
 
-cat<span class="w"> </span>/opt/nexus/data/admin.password
+cat<span class="w"> </span>/workspace/nexus/data/admin.password
 </code></pre></div>
 <h3 id="nexus-validation">Nexus validation<a class="headerlink" href="#nexus-validation" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Verify Nexus API</span>
@@ -4861,7 +4861,7 @@ curl<span class="w"> </span>-sk<span class="w"> </span>http://nexus.internal:808
 
 <span class="c1"># 2. Login to Nexus UI</span>
 
-curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="k">$(</span>cat<span class="w"> </span>/opt/nexus/data/admin.password<span class="k">)</span><span class="w"> </span><span class="se">\</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="k">$(</span>cat<span class="w"> </span>/workspace/nexus/data/admin.password<span class="k">)</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>https://nexus.internal:8081/service/rest/v1/security/users/admin
 
 <span class="c1"># 3. Create a repository (example: hosted Maven)</span>
@@ -4876,11 +4876,11 @@ curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span
 <h3 id="option-a-docker-compose">Option A: Docker Compose<a class="headerlink" href="#option-a-docker-compose" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create GitLab directory</span>
 
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/gitlab/<span class="o">{</span>config,data,logs<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/gitlab/<span class="o">{</span>config,data,logs<span class="o">}</span>
 
 <span class="c1"># 2. Configure GitLab</span>
 
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/gitlab/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/gitlab/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">version: '3.8'</span>
 
 <span class="s">services:</span>
@@ -4900,9 +4900,9 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/gitlab/docker-compos
 <span class="s">        gitlab_rails['smtp_address'] = 'smtp.internal'</span>
 <span class="s">        gitlab_rails['smtp_port'] = 25</span>
 <span class="s">    volumes:</span>
-<span class="s">      - /opt/gitlab/config:/etc/gitlab</span>
-<span class="s">      - /opt/gitlab/data:/var/opt/gitlab</span>
-<span class="s">      - /opt/gitlab/logs:/var/log/gitlab</span>
+<span class="s">      - /workspace/gitlab/config:/etc/gitlab</span>
+<span class="s">      - /workspace/gitlab/data:/var/workspace/gitlab</span>
+<span class="s">      - /workspace/gitlab/logs:/var/log/gitlab</span>
 <span class="s">    ports:</span>
 <span class="s">      - "80:80"</span>
 <span class="s">      - "443:443"</span>
@@ -4917,7 +4917,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/gitlab/docker-compos
 
 <span class="c1"># 3. Start GitLab</span>
 
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/gitlab/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/gitlab/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
 
 <span class="c1"># 4. Wait for GitLab (takes 5-10 minutes on first start)</span>
 
@@ -4999,9 +4999,9 @@ docker<span class="w"> </span>save<span class="w"> </span>-o<span class="w"> </s
 
 docker<span class="w"> </span>load<span class="w"> </span>-i<span class="w"> </span>gitlab-ee.tar
 docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--name<span class="w"> </span>gitlab<span class="w"> </span>-p<span class="w"> </span><span class="m">80</span>:80<span class="w"> </span>-p<span class="w"> </span><span class="m">443</span>:443<span class="w"> </span>-p<span class="w"> </span><span class="m">22</span>:22<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span>/opt/gitlab/config:/etc/gitlab<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span>/opt/gitlab/data:/var/opt/gitlab<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span>/opt/gitlab/logs:/var/log/gitlab<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/workspace/gitlab/config:/etc/gitlab<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/workspace/gitlab/data:/var/workspace/gitlab<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span>/workspace/gitlab/logs:/var/log/gitlab<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>registry.gitlab.com/gitlab-ee:17.0.0
 </code></pre></div>
 <h3 id="option-3-helm-chart-export">Option 3: Helm chart export<a class="headerlink" href="#option-3-helm-chart-export" title="Permanent link">&para;</a></h3>

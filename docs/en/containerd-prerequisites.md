@@ -52,7 +52,7 @@ version = 2
         SystemdCgroup = true
 
   [plugins."io.containerd.grpc.v1.cri".cni]
-    bin_dir = "/opt/cni/bin"
+    bin_dir = "/workspace/cni/bin"
     conf_dir = "/etc/cni/net.d"
 
 [plugins."io.containerd.grpc.v1.cri".registry.mirrors."docker.io"]

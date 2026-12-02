@@ -87,13 +87,13 @@ tar -xvf latest-unix.tar.gz
 ### Step 2 — Create Nexus User
 
 ```bash
-useradd -r -m -U -d /opt/nexus -s /bin/bash nexus
-chown -R nexus:nexus /opt/nexus*
+useradd -r -m -U -d /workspace/nexus -s /bin/bash nexus
+chown -R nexus:nexus /workspace/nexus*
 ```
 
 ### Step 3 — Configure JVM Heap
 
-Edit `/opt/nexus/bin/nexus.vmoptions`:
+Edit `/workspace/nexus/bin/nexus.vmoptions`:
 
 ```
 -Xms2g
@@ -104,7 +104,7 @@ Edit `/opt/nexus/bin/nexus.vmoptions`:
 ### Step 4 — Run Nexus
 
 ```bash
-su - nexus -c "/opt/nexus/bin/nexus start"
+su - nexus -c "/workspace/nexus/bin/nexus start"
 ```
 
 Nexus starts on port 8081. Log in at `http://<host>:8081` with `admin` /
@@ -199,7 +199,7 @@ helm uninstall nexus -n nexus
 kubectl delete namespace nexus
 
 # Standalone mode
-su - nexus -c "/opt/nexus/bin/nexus stop"
+su - nexus -c "/workspace/nexus/bin/nexus stop"
 userdel -r nexus
-rm -rf /opt/nexus /opt/sonatype-work
+rm -rf /workspace/nexus /workspace/sonatype-work
 ```

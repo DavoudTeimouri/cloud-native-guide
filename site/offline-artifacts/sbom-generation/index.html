@@ -4211,16 +4211,16 @@ cosign<span class="w"> </span>verify<span class="w"> </span>sbom<span class="w">
 <h2 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h2>
 <h3 id="sbom-artifact-storage">SBOM Artifact Storage<a class="headerlink" href="#sbom-artifact-storage" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Store SBOM in internal artifact repository</span>
-mv<span class="w"> </span>staging/SBOM.json<span class="w"> </span>/opt/artifacts/sboms/app-name-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
+mv<span class="w"> </span>staging/SBOM.json<span class="w"> </span>/workspace/artifacts/sboms/app-name-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
 
 <span class="c1"># Store Trivy vulnerability report</span>
-mv<span class="w"> </span>staging/trivy-fs.json<span class="w"> </span>/opt/artifacts/vuln-reports/app-name-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
+mv<span class="w"> </span>staging/trivy-fs.json<span class="w"> </span>/workspace/artifacts/vuln-reports/app-name-<span class="k">$(</span>date<span class="w"> </span>+%Y%m%d<span class="k">)</span>.json
 
 <span class="c1"># Keep SBOM alongside related artifacts</span>
-cp<span class="w"> </span>staging/SBOM.json<span class="w"> </span>/opt/artifacts/staging-archives/
+cp<span class="w"> </span>staging/SBOM.json<span class="w"> </span>/workspace/artifacts/staging-archives/
 </code></pre></div>
 <h3 id="repository-layout">Repository Layout<a class="headerlink" href="#repository-layout" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>/opt/artifacts/
+<div class="highlight"><pre><span></span><code>/workspace/artifacts/
 ├── sboms/
 │   ├── app-name-20240115.json
 │   └── app-name-20240122.json
@@ -4232,13 +4232,13 @@ cp<span class="w"> </span>staging/SBOM.json<span class="w"> </span>/opt/artifact
 </code></pre></div>
 <h3 id="immutable-storage">Immutable Storage<a class="headerlink" href="#immutable-storage" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Write-once, reference-only after verification</span>
-chmod<span class="w"> </span><span class="m">444</span><span class="w"> </span>/opt/artifacts/sboms/app-name-*.json
-chmod<span class="w"> </span><span class="m">444</span><span class="w"> </span>/opt/artifacts/vuln-reports/app-name-*.json
+chmod<span class="w"> </span><span class="m">444</span><span class="w"> </span>/workspace/artifacts/sboms/app-name-*.json
+chmod<span class="w"> </span><span class="m">444</span><span class="w"> </span>/workspace/artifacts/vuln-reports/app-name-*.json
 </code></pre></div>
 <h2 id="distribution">Distribution<a class="headerlink" href="#distribution" title="Permanent link">&para;</a></h2>
 <h3 id="internal-distribution">Internal Distribution<a class="headerlink" href="#internal-distribution" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Publish SBOM to internal artifact registry</span>
-curl<span class="w"> </span>--upload-file<span class="w"> </span>/opt/artifacts/sboms/app-name-20240115.json<span class="w"> </span><span class="se">\</span>
+curl<span class="w"> </span>--upload-file<span class="w"> </span>/workspace/artifacts/sboms/app-name-20240115.json<span class="w"> </span><span class="se">\</span>
 <span class="w">    </span>https://nexus.internal/repository/sboms/app-name-20240115.json
 
 <span class="c1"># Distribute via artifact matrix entry</span>
@@ -4246,18 +4246,18 @@ curl<span class="w"> </span>--upload-file<span class="w"> </span>/opt/artifacts/
 </code></pre></div>
 <h3 id="consumer-access">Consumer Access<a class="headerlink" href="#consumer-access" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Make SBOM available to security tools</span>
-ln<span class="w"> </span>-s<span class="w"> </span>/opt/artifacts/sboms/app-name-20240115.json<span class="w"> </span>/opt/sbom-current.json
+ln<span class="w"> </span>-s<span class="w"> </span>/workspace/artifacts/sboms/app-name-20240115.json<span class="w"> </span>/workspace/sbom-current.json
 
 <span class="c1"># Expose via internal API endpoint</span>
 <span class="c1"># Configure Trivy to fetch SBOM from: SBOM_URL=https://nexus.internal/repository/sboms/</span>
 </code></pre></div>
 <h3 id="downstream-sharing">Downstream Sharing<a class="headerlink" href="#downstream-sharing" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Package SBOM for external compliance reporting</span>
-cp<span class="w"> </span>/opt/artifacts/sboms/app-name-20240115.json<span class="w"> </span>/tmp/sbom-for-audit.json
+cp<span class="w"> </span>/workspace/artifacts/sboms/app-name-20240115.json<span class="w"> </span>/tmp/sbom-for-audit.json
 
 <span class="c1"># Generate SPDX from CycloneDX</span>
 jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.components[] | {ref: .ref, name: .name, type: .type}'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">    </span>/opt/artifacts/sboms/app-name-20240115.json<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sbom-spdx.json
+<span class="w">    </span>/workspace/artifacts/sboms/app-name-20240115.json<span class="w"> </span>&gt;<span class="w"> </span>/tmp/sbom-spdx.json
 </code></pre></div>
 <h2 id="workflow-summary">Workflow Summary<a class="headerlink" href="#workflow-summary" title="Permanent link">&para;</a></h2>
 <ol>

@@ -4048,7 +4048,7 @@ curl<span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span>
 <span class="w">  </span>https://&lt;keycloak-url&gt;/admin/realms/&lt;realm&gt;/clients
 
 <span class="c1"># Check user federation</span>
-kubectl<span class="w"> </span>-n<span class="w"> </span>keycloak<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;keycloak-pod&gt;<span class="w"> </span>--<span class="w"> </span>/opt/keycloak/bin/kcad.sh<span class="w"> </span><span class="se">\</span>
+kubectl<span class="w"> </span>-n<span class="w"> </span>keycloak<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>&lt;keycloak-pod&gt;<span class="w"> </span>--<span class="w"> </span>/workspace/keycloak/bin/kcad.sh<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>get<span class="w"> </span>users<span class="w"> </span>-r<span class="w"> </span>&lt;realm&gt;
 </code></pre></div>
 <h2 id="expected-healthy-state">Expected healthy state<a class="headerlink" href="#expected-healthy-state" title="Permanent link">&para;</a></h2>

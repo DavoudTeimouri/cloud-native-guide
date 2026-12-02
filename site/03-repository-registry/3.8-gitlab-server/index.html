@@ -4363,20 +4363,20 @@
 <p>Container-based GitLab using the official <code>gitlab/gitlab-ce</code> image.</p>
 <h3 id="prerequisites">Prerequisites<a class="headerlink" href="#prerequisites" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create directory structure</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/gitlab/<span class="o">{</span>config,logs,data,certs<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/gitlab/<span class="o">{</span>config,logs,data,certs<span class="o">}</span>
 
 <span class="c1"># 2. Copy TLS certificates (from internal CA)</span>
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/opt/gitlab/certs/
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/opt/gitlab/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/workspace/gitlab/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/workspace/gitlab/certs/
 
 <span class="c1"># 3. Set correct permissions (GitLab Docker image is picky about ownership)</span>
-chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/opt/gitlab/config
-chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/opt/gitlab/logs
-chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/opt/gitlab/data
-chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/opt/gitlab/certs/gitlab.internal.key
+chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/workspace/gitlab/config
+chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/workspace/gitlab/logs
+chmod<span class="w"> </span><span class="m">700</span><span class="w"> </span>/workspace/gitlab/data
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/workspace/gitlab/certs/gitlab.internal.key
 </code></pre></div>
 <h3 id="docker-compose">Docker Compose<a class="headerlink" href="#docker-compose" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/gitlab/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/gitlab/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">version: '3.8'</span>
 
 <span class="s">services:</span>
@@ -4403,7 +4403,7 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 <span class="s">    volumes:</span>
 <span class="s">      - ./config:/etc/gitlab:rw</span>
 <span class="s">      - ./logs:/var/log/gitlab:rw</span>
-<span class="s">      - ./data:/var/opt/gitlab:rw</span>
+<span class="s">      - ./data:/var/workspace/gitlab:rw</span>
 <span class="s">      - ./certs:/etc/gitlab/ssl:ro</span>
 <span class="s">    networks:</span>
 <span class="s">      - gitlab-net</span>
@@ -4416,10 +4416,10 @@ chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>/
 </code></pre></div>
 <h3 id="start-and-verify">Start and verify<a class="headerlink" href="#start-and-verify" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Start GitLab (first start may take several minutes)</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/gitlab/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/gitlab/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
 
 <span class="c1"># Check status</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/gitlab/docker-compose.yml<span class="w"> </span>ps
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/gitlab/docker-compose.yml<span class="w"> </span>ps
 
 <span class="c1"># Verify HTTPS</span>
 curl<span class="w"> </span>-sk<span class="w"> </span>-I<span class="w"> </span>https://gitlab.internal/

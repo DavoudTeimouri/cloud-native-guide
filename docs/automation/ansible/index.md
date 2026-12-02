@@ -32,8 +32,8 @@ Network paths: `network-matrix/network-communication-matrix.md` rows 20 and 21.
 
 ```bash
 # Python and Ansible from the internal mirror
-python3 -m venv /opt/ansible/venv
-/opt/ansible/venv/bin/pip install -r requirements.txt   # pinned, no index fallback
+python3 -m venv /workspace/ansible/venv
+/workspace/ansible/venv/bin/pip install -r requirements.txt   # pinned, no index fallback
 
 # Collections from the internal Galaxy mirror
 ansible-galaxy collection install -r requirements.yml

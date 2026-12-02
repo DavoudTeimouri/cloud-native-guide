@@ -4151,17 +4151,17 @@
 sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>yum-utils
 
 <span class="c1"># Create repository directory</span>
-sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/local/repo/yum
-sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>root:root<span class="w"> </span>/opt/local/repo/yum
+sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/local/repo/yum
+sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>root:root<span class="w"> </span>/workspace/local/repo/yum
 
 <span class="c1"># Copy RPM packages to the repository directory</span>
-sudo<span class="w"> </span>cp<span class="w"> </span>*.rpm<span class="w"> </span>/opt/local/repo/yum/
+sudo<span class="w"> </span>cp<span class="w"> </span>*.rpm<span class="w"> </span>/workspace/local/repo/yum/
 
 <span class="c1"># Generate the repository metadata</span>
-sudo<span class="w"> </span>createrepo_c<span class="w"> </span>/opt/local/repo/yum
+sudo<span class="w"> </span>createrepo_c<span class="w"> </span>/workspace/local/repo/yum
 
 <span class="c1"># Verify repository</span>
-sudo<span class="w"> </span>repoquery<span class="w"> </span>--content<span class="w"> </span>/opt/local/repo/yum<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
+sudo<span class="w"> </span>repoquery<span class="w"> </span>--content<span class="w"> </span>/workspace/local/repo/yum<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-20
 </code></pre></div>
 <h3 id="yum-repository-with-gpg-signing">Yum Repository with GPG Signing<a class="headerlink" href="#yum-repository-with-gpg-signing" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Generate GPG key pair (if not already exists)</span>
@@ -4177,14 +4177,14 @@ gpg<span class="w"> </span>--export-secret-keys<span class="w"> </span>&gt;<span
 sudo<span class="w"> </span>rpm<span class="w"> </span>--import<span class="w"> </span>/etc/pki/rpm-gpg/RPM-GPG-KEY-local
 
 <span class="c1"># Create signed repository</span>
-sudo<span class="w"> </span>createrepo_c<span class="w"> </span>--<span class="w"> </span>underlay_dir<span class="w"> </span>/opt/local/repo/yum<span class="w"> </span>--policy<span class="w"> </span>signed<span class="w"> </span><span class="se">\</span>
+sudo<span class="w"> </span>createrepo_c<span class="w"> </span>--<span class="w"> </span>underlay_dir<span class="w"> </span>/workspace/local/repo/yum<span class="w"> </span>--policy<span class="w"> </span>signed<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--gpgkey<span class="w"> </span>/etc/pki/rpm-gpg/RPM-GPG-KEY-local<span class="w"> </span>--repoclosure
 
 <span class="c1"># Update Yum client configuration to trust the repository</span>
 cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | sudo tee /etc/yum.repos.d/local.repo</span>
 <span class="s">[local-repo]</span>
 <span class="s">name=Local Offline Yum Repository</span>
-<span class="s">basefile:///opt/local/repo/yum</span>
+<span class="s">basefile:///workspace/local/repo/yum</span>
 <span class="s">enabled=1</span>
 <span class="s">gpgcheck=1</span>
 <span class="s">gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-local</span>
@@ -4196,20 +4196,20 @@ cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | sudo tee /etc/yum.rep
 sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>dpkg-dev
 
 <span class="c1"># Create repository directory</span>
-sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/local/repo/debian
-sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>root:root<span class="w"> </span>/opt/local/repo/debian
+sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/local/repo/debian
+sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>root:root<span class="w"> </span>/workspace/local/repo/debian
 
 <span class="c1"># Copy .deb packages to the repository directory</span>
-sudo<span class="w"> </span>cp<span class="w"> </span>*.deb<span class="w"> </span>/opt/local/repo/debian/
+sudo<span class="w"> </span>cp<span class="w"> </span>*.deb<span class="w"> </span>/workspace/local/repo/debian/
 
 <span class="c1"># Generate Packages.gz file</span>
-sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/opt/local/repo/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>/opt/local/repo/debian/Packages.gz
+sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/workspace/local/repo/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>/workspace/local/repo/debian/Packages.gz
 
 <span class="c1"># Generate Release file (metadata signature)</span>
-sudoapt-ftparchive<span class="w"> </span>release<span class="w"> </span>/opt/local/repo/debian<span class="w"> </span>&gt;<span class="w"> </span>/opt/local/repo/debian/Release
+sudoapt-ftparchive<span class="w"> </span>release<span class="w"> </span>/workspace/local/repo/debian<span class="w"> </span>&gt;<span class="w"> </span>/workspace/local/repo/debian/Release
 
 <span class="c1"># Optional: add component and label information</span>
-cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | sudo tee /opt/local/repo/debian/Release</span>
+cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | sudo tee /workspace/local/repo/debian/Release</span>
 <span class="s">Origin: Local Offline Debian Repository</span>
 <span class="s">Label: local-repo</span>
 <span class="s">Suite: stable</span>
@@ -4229,18 +4229,18 @@ gpg<span class="w"> </span>--export<span class="w"> </span>&gt;<span class="w"> 
 gpg<span class="w"> </span>--export-secret-keys<span class="w"> </span>&gt;<span class="w"> </span>/usr/share/keyrings/local-repo-priv.gpg
 
 <span class="c1"># Create signed repository</span>
-sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/opt/local/repo/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
+sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/workspace/local/repo/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>gpg<span class="w"> </span>--clearsign<span class="w"> </span>--default-key<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output<span class="w"> </span>/opt/local/repo/debian/Release.gpg
+<span class="w">  </span>--output<span class="w"> </span>/workspace/local/repo/debian/Release.gpg
 
 <span class="c1"># Generate Release file with signature</span>
 gpg<span class="w"> </span>--yes<span class="w"> </span>--default-key<span class="w"> </span>&lt;key-id&gt;<span class="w"> </span>--sign<span class="w"> </span>--publish-domain<span class="w"> </span><span class="nb">local</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--output<span class="w"> </span>/opt/local/repo/debian/Release<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>/opt/local/repo/debian/Release.gpg
+<span class="w">  </span>--output<span class="w"> </span>/workspace/local/repo/debian/Release<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>/workspace/local/repo/debian/Release.gpg
 
 <span class="c1"># Update apt configuration to trust the repository</span>
 cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' | sudo tee /etc/apt/sources.list.d/local.list</span>
-<span class="s">deb [signed-by=/usr/share/keyrings/local-repo.gpg] file:/opt/local/repo/debian stable main</span>
+<span class="s">deb [signed-by=/usr/share/keyrings/local-repo.gpg] file:/workspace/local/repo/debian stable main</span>
 <span class="s">EOF</span>
 
 <span class="c1"># Update package lists</span>
@@ -4249,23 +4249,23 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>update
 <h2 id="repository-synchronization">Repository Synchronization<a class="headerlink" href="#repository-synchronization" title="Permanent link">&para;</a></h2>
 <h3 id="yum-synchronization">Yum Synchronization<a class="headerlink" href="#yum-synchronization" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Mirror repository to another location</span>
-sudo<span class="w"> </span>reposync<span class="w"> </span>--repoid<span class="o">=</span>local-repo<span class="w"> </span>--newest-only<span class="w"> </span>--download_path<span class="w"> </span>/opt/backup/yum/
+sudo<span class="w"> </span>reposync<span class="w"> </span>--repoid<span class="o">=</span>local-repo<span class="w"> </span>--newest-only<span class="w"> </span>--download_path<span class="w"> </span>/workspace/backup/yum/
 
 <span class="c1"># or use createmirror</span>
-sudo<span class="w"> </span>createmirror<span class="w"> </span>/etc/yum.repos.d/local.repo<span class="w"> </span>/opt/backup/yum/
+sudo<span class="w"> </span>createmirror<span class="w"> </span>/etc/yum.repos.d/local.repo<span class="w"> </span>/workspace/backup/yum/
 
 <span class="c1"># Synchronize with remote repository (if network available)</span>
-sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/opt/local/repo/yum/<span class="w"> </span>user@remote-host:/opt/remote/repo/yum/
+sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/workspace/local/repo/yum/<span class="w"> </span>user@remote-host:/workspace/remote/repo/yum/
 </code></pre></div>
 <h3 id="debian-synchronization">Debian Synchronization<a class="headerlink" href="#debian-synchronization" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Mirror repository structure</span>
-sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/opt/local/repo/debian/<span class="w"> </span>user@remote-host:/opt/remote/repo/debian/
+sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/workspace/local/repo/debian/<span class="w"> </span>user@remote-host:/workspace/remote/repo/debian/
 
 <span class="c1"># or use apt-mirror</span>
 sudo<span class="w"> </span>apt-mirror<span class="w"> </span>/etc/apt/mirror.conf
 
 <span class="c1"># Synchronize package lists</span>
-sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/opt/local/repo/debian/Release*<span class="w"> </span>user@remote-host:/opt/remote/repo/debian/
+sudo<span class="w"> </span>rsync<span class="w"> </span>-avz<span class="w"> </span>/workspace/local/repo/debian/Release*<span class="w"> </span>user@remote-host:/workspace/remote/repo/debian/
 </code></pre></div>
 <h2 id="client-configuration">Client Configuration<a class="headerlink" href="#client-configuration" title="Permanent link">&para;</a></h2>
 <h3 id="yum-client-configuration">Yum Client Configuration<a class="headerlink" href="#yum-client-configuration" title="Permanent link">&para;</a></h3>
@@ -4299,21 +4299,21 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w
 <h2 id="package-dependency-resolution-in-air-gapped-environments">Package Dependency Resolution in Air-Gapped Environments<a class="headerlink" href="#package-dependency-resolution-in-air-gapped-environments" title="Permanent link">&para;</a></h2>
 <h3 id="yum-dependency-resolution">Yum Dependency Resolution<a class="headerlink" href="#yum-dependency-resolution" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Install package with all dependencies from local repository</span>
-sudo<span class="w"> </span>yum<span class="w"> </span>localinstall<span class="w"> </span>/opt/local/repo/yum/package-name.rpm
+sudo<span class="w"> </span>yum<span class="w"> </span>localinstall<span class="w"> </span>/workspace/local/repo/yum/package-name.rpm
 
 <span class="c1"># Solve dependencies without installing</span>
 sudo<span class="w"> </span>yum<span class="w"> </span>deplist<span class="w"> </span>package-name<span class="w"> </span>--disablerepo<span class="o">=</span><span class="s1">'*'</span><span class="w"> </span>--enablerepo<span class="o">=</span>local-repo
 
 <span class="c1"># Resolve and download missing dependencies</span>
-sudo<span class="w"> </span>yum-builddep<span class="w"> </span>-y<span class="w"> </span>/opt/local/repo/yum/package-name.spec
+sudo<span class="w"> </span>yum-builddep<span class="w"> </span>-y<span class="w"> </span>/workspace/local/repo/yum/package-name.spec
 
 <span class="c1"># Manual dependency resolution</span>
 <span class="c1"># 1. List package dependencies</span>
-rpm<span class="w"> </span>-qpR<span class="w"> </span>/opt/local/repo/yum/package-name.rpm
+rpm<span class="w"> </span>-qpR<span class="w"> </span>/workspace/local/repo/yum/package-name.rpm
 
 <span class="c1"># 2. Install missing dependencies recursively</span>
 sudo<span class="w"> </span>yum<span class="w"> </span>localinstall<span class="w"> </span>--disablerepo<span class="o">=</span><span class="s1">'*'</span><span class="w"> </span>--enablerepo<span class="o">=</span>local-repo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="k">$(</span>rpm<span class="w"> </span>-qpR<span class="w"> </span>/opt/local/repo/yum/package-name.rpm<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="s1">' '</span><span class="k">)</span>
+<span class="w">  </span><span class="k">$(</span>rpm<span class="w"> </span>-qpR<span class="w"> </span>/workspace/local/repo/yum/package-name.rpm<span class="w"> </span><span class="p">|</span><span class="w"> </span>tr<span class="w"> </span><span class="s1">'\n'</span><span class="w"> </span><span class="s1">' '</span><span class="k">)</span>
 </code></pre></div>
 <h3 id="debian-dependency-resolution">Debian Dependency Resolution<a class="headerlink" href="#debian-dependency-resolution" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Install package with dependencies from local repository</span>
@@ -4339,18 +4339,18 @@ sudo<span class="w"> </span>apt-get<span class="w"> </span>-f<span class="w"> </
 <div class="highlight"><pre><span></span><code><span class="c1"># Extract dependencies from offline media</span>
 <span class="c1"># Yum: repo-create with --downloadonly option</span>
 sudo<span class="w"> </span>yum<span class="w"> </span>install<span class="w"> </span>--downloadonly<span class="w"> </span>--disablerepo<span class="o">=</span><span class="s1">'*'</span><span class="w"> </span>--enablerepo<span class="o">=</span>local-repo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-d<span class="w"> </span>/opt/downloads<span class="w"> </span>package-name
+<span class="w">  </span>-d<span class="w"> </span>/workspace/downloads<span class="w"> </span>package-name
 
 <span class="c1"># Debian: apt-get with --print-uris to list all debs</span>
 apt-get<span class="w"> </span>--print-uris<span class="w"> </span>install<span class="w"> </span>package-name<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s2">"'"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>cut<span class="w"> </span>-d<span class="s2">"'"</span><span class="w"> </span>-f2<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>wget<span class="w"> </span>-P<span class="w"> </span>/opt/downloads<span class="w"> </span><span class="o">{}</span>
+<span class="w">  </span>xargs<span class="w"> </span>-I<span class="o">{}</span><span class="w"> </span>wget<span class="w"> </span>-P<span class="w"> </span>/workspace/downloads<span class="w"> </span><span class="o">{}</span>
 
 <span class="c1"># Create consolidated repository from downloaded packages</span>
 <span class="c1"># Yum</span>
-sudo<span class="w"> </span>createrepo_c<span class="w"> </span>/opt/downloads/yum
+sudo<span class="w"> </span>createrepo_c<span class="w"> </span>/workspace/downloads/yum
 
 <span class="c1"># Debian</span>
-sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/opt/downloads/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>/opt/downloads/debian/Packages.gz
+sudo<span class="w"> </span>dpkg-scanpackages<span class="w"> </span>/workspace/downloads/debian<span class="w"> </span>/dev/null<span class="w"> </span><span class="p">|</span><span class="w"> </span>gzip<span class="w"> </span>&gt;<span class="w"> </span>/workspace/downloads/debian/Packages.gz
 </code></pre></div>
 <h3 id="dependency-conflict-resolution">Dependency Conflict Resolution<a class="headerlink" href="#dependency-conflict-resolution" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Yum: show what would be installed and why</span>
@@ -4363,8 +4363,8 @@ apt-cache<span class="w"> </span>show<span class="w"> </span>package-name<span c
 sudo<span class="w"> </span>dpkg<span class="w"> </span>-C<span class="w">  </span><span class="c1"># check for broken state</span>
 
 <span class="c1"># Force install with --force-depends (use with caution)</span>
-sudo<span class="w"> </span>yum<span class="w"> </span>localinstall<span class="w"> </span>--force<span class="w"> </span>--nodeps<span class="w"> </span>/opt/local/repo/yum/package-name.rpm
-sudo<span class="w"> </span>dpkg<span class="w"> </span>--force-depends<span class="w"> </span>-i<span class="w"> </span>/opt/local/repo/debian/package-name.deb
+sudo<span class="w"> </span>yum<span class="w"> </span>localinstall<span class="w"> </span>--force<span class="w"> </span>--nodeps<span class="w"> </span>/workspace/local/repo/yum/package-name.rpm
+sudo<span class="w"> </span>dpkg<span class="w"> </span>--force-depends<span class="w"> </span>-i<span class="w"> </span>/workspace/local/repo/debian/package-name.deb
 </code></pre></div>
 <h3 id="verifying-installed-package-dependencies">Verifying Installed Package Dependencies<a class="headerlink" href="#verifying-installed-package-dependencies" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Yum</span>

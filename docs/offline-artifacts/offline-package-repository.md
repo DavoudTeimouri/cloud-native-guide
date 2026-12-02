@@ -9,17 +9,17 @@ Create a local Yum repository from offline RPM packages:
 sudo yum install yum-utils
 
 # Create repository directory
-sudo mkdir -p /opt/local/repo/yum
-sudo chown -R root:root /opt/local/repo/yum
+sudo mkdir -p /workspace/local/repo/yum
+sudo chown -R root:root /workspace/local/repo/yum
 
 # Copy RPM packages to the repository directory
-sudo cp *.rpm /opt/local/repo/yum/
+sudo cp *.rpm /workspace/local/repo/yum/
 
 # Generate the repository metadata
-sudo createrepo_c /opt/local/repo/yum
+sudo createrepo_c /workspace/local/repo/yum
 
 # Verify repository
-sudo repoquery --content /opt/local/repo/yum | head -20
+sudo repoquery --content /workspace/local/repo/yum | head -20
 ```
 
 ### Yum Repository with GPG Signing
@@ -38,14 +38,14 @@ gpg --export-secret-keys > /etc/pki/rpm-gpg/RPM-GPG-KEY-local-priv
 sudo rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-local
 
 # Create signed repository
-sudo createrepo_c -- underlay_dir /opt/local/repo/yum --policy signed \
+sudo createrepo_c -- underlay_dir /workspace/local/repo/yum --policy signed \
   --gpgkey /etc/pki/rpm-gpg/RPM-GPG-KEY-local --repoclosure
 
 # Update Yum client configuration to trust the repository
 cat <<'EOF' | sudo tee /etc/yum.repos.d/local.repo
 [local-repo]
 name=Local Offline Yum Repository
-basefile:///opt/local/repo/yum
+basefile:///workspace/local/repo/yum
 enabled=1
 gpgcheck=1
 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-local
@@ -61,20 +61,20 @@ Create a local Debian repository from offline .deb packages:
 sudo apt-get install dpkg-dev
 
 # Create repository directory
-sudo mkdir -p /opt/local/repo/debian
-sudo chown -R root:root /opt/local/repo/debian
+sudo mkdir -p /workspace/local/repo/debian
+sudo chown -R root:root /workspace/local/repo/debian
 
 # Copy .deb packages to the repository directory
-sudo cp *.deb /opt/local/repo/debian/
+sudo cp *.deb /workspace/local/repo/debian/
 
 # Generate Packages.gz file
-sudo dpkg-scanpackages /opt/local/repo/debian /dev/null | gzip > /opt/local/repo/debian/Packages.gz
+sudo dpkg-scanpackages /workspace/local/repo/debian /dev/null | gzip > /workspace/local/repo/debian/Packages.gz
 
 # Generate Release file (metadata signature)
-sudoapt-ftparchive release /opt/local/repo/debian > /opt/local/repo/debian/Release
+sudoapt-ftparchive release /workspace/local/repo/debian > /workspace/local/repo/debian/Release
 
 # Optional: add component and label information
-cat <<'EOF' | sudo tee /opt/local/repo/debian/Release
+cat <<'EOF' | sudo tee /workspace/local/repo/debian/Release
 Origin: Local Offline Debian Repository
 Label: local-repo
 Suite: stable
@@ -97,18 +97,18 @@ gpg --export > /usr/share/keyrings/local-repo.gpg
 gpg --export-secret-keys > /usr/share/keyrings/local-repo-priv.gpg
 
 # Create signed repository
-sudo dpkg-scanpackages /opt/local/repo/debian /dev/null | \
+sudo dpkg-scanpackages /workspace/local/repo/debian /dev/null | \
   gpg --clearsign --default-key <key-id> \
-  --output /opt/local/repo/debian/Release.gpg
+  --output /workspace/local/repo/debian/Release.gpg
 
 # Generate Release file with signature
 gpg --yes --default-key <key-id> --sign --publish-domain local \
-  --output /opt/local/repo/debian/Release \
-  /opt/local/repo/debian/Release.gpg
+  --output /workspace/local/repo/debian/Release \
+  /workspace/local/repo/debian/Release.gpg
 
 # Update apt configuration to trust the repository
 cat <<'EOF' | sudo tee /etc/apt/sources.list.d/local.list
-deb [signed-by=/usr/share/keyrings/local-repo.gpg] file:/opt/local/repo/debian stable main
+deb [signed-by=/usr/share/keyrings/local-repo.gpg] file:/workspace/local/repo/debian stable main
 EOF
 
 # Update package lists
@@ -121,26 +121,26 @@ sudo apt-get update
 
 ```bash
 # Mirror repository to another location
-sudo reposync --repoid=local-repo --newest-only --download_path /opt/backup/yum/
+sudo reposync --repoid=local-repo --newest-only --download_path /workspace/backup/yum/
 
 # or use createmirror
-sudo createmirror /etc/yum.repos.d/local.repo /opt/backup/yum/
+sudo createmirror /etc/yum.repos.d/local.repo /workspace/backup/yum/
 
 # Synchronize with remote repository (if network available)
-sudo rsync -avz /opt/local/repo/yum/ user@remote-host:/opt/remote/repo/yum/
+sudo rsync -avz /workspace/local/repo/yum/ user@remote-host:/workspace/remote/repo/yum/
 ```
 
 ### Debian Synchronization
 
 ```bash
 # Mirror repository structure
-sudo rsync -avz /opt/local/repo/debian/ user@remote-host:/opt/remote/repo/debian/
+sudo rsync -avz /workspace/local/repo/debian/ user@remote-host:/workspace/remote/repo/debian/
 
 # or use apt-mirror
 sudo apt-mirror /etc/apt/mirror.conf
 
 # Synchronize package lists
-sudo rsync -avz /opt/local/repo/debian/Release* user@remote-host:/opt/remote/repo/debian/
+sudo rsync -avz /workspace/local/repo/debian/Release* user@remote-host:/workspace/remote/repo/debian/
 ```
 
 ## Client Configuration
@@ -185,21 +185,21 @@ sudo apt-get install package-name
 
 ```bash
 # Install package with all dependencies from local repository
-sudo yum localinstall /opt/local/repo/yum/package-name.rpm
+sudo yum localinstall /workspace/local/repo/yum/package-name.rpm
 
 # Solve dependencies without installing
 sudo yum deplist package-name --disablerepo='*' --enablerepo=local-repo
 
 # Resolve and download missing dependencies
-sudo yum-builddep -y /opt/local/repo/yum/package-name.spec
+sudo yum-builddep -y /workspace/local/repo/yum/package-name.spec
 
 # Manual dependency resolution
 # 1. List package dependencies
-rpm -qpR /opt/local/repo/yum/package-name.rpm
+rpm -qpR /workspace/local/repo/yum/package-name.rpm
 
 # 2. Install missing dependencies recursively
 sudo yum localinstall --disablerepo='*' --enablerepo=local-repo \
-  $(rpm -qpR /opt/local/repo/yum/package-name.rpm | tr '\n' ' ')
+  $(rpm -qpR /workspace/local/repo/yum/package-name.rpm | tr '\n' ' ')
 ```
 
 ### Debian Dependency Resolution
@@ -231,18 +231,18 @@ sudo apt-get -f install
 # Extract dependencies from offline media
 # Yum: repo-create with --downloadonly option
 sudo yum install --downloadonly --disablerepo='*' --enablerepo=local-repo \
-  -d /opt/downloads package-name
+  -d /workspace/downloads package-name
 
 # Debian: apt-get with --print-uris to list all debs
 apt-get --print-uris install package-name | grep "'" | cut -d"'" -f2 | \
-  xargs -I{} wget -P /opt/downloads {}
+  xargs -I{} wget -P /workspace/downloads {}
 
 # Create consolidated repository from downloaded packages
 # Yum
-sudo createrepo_c /opt/downloads/yum
+sudo createrepo_c /workspace/downloads/yum
 
 # Debian
-sudo dpkg-scanpackages /opt/downloads/debian /dev/null | gzip > /opt/downloads/debian/Packages.gz
+sudo dpkg-scanpackages /workspace/downloads/debian /dev/null | gzip > /workspace/downloads/debian/Packages.gz
 ```
 
 ### Dependency Conflict Resolution
@@ -258,8 +258,8 @@ apt-cache show package-name | grep -E "^(Depends|Version):"
 sudo dpkg -C  # check for broken state
 
 # Force install with --force-depends (use with caution)
-sudo yum localinstall --force --nodeps /opt/local/repo/yum/package-name.rpm
-sudo dpkg --force-depends -i /opt/local/repo/debian/package-name.deb
+sudo yum localinstall --force --nodeps /workspace/local/repo/yum/package-name.rpm
+sudo dpkg --force-depends -i /workspace/local/repo/debian/package-name.deb
 ```
 
 ### Verifying Installed Package Dependencies

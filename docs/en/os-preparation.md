@@ -249,7 +249,7 @@ ansible all -i inventories/production/hosts.ini -m shell -a "crictl version"
   - With `k8s_swap_policy: "preserve"`: keeps existing swap configuration
 - Verifies cgroups v2 is enabled (cgroup2fs)
 - SELinux/AppArmor: Reports current state, warns if not target state, does NOT blindly change
-- Creates required directories (/etc/kubernetes, /var/lib/kubelet, /var/lib/etcd, /opt/cni/bin, /etc/cni/net.d, /etc/containerd, /etc/kubernetes/manifests)
+- Creates required directories (/etc/kubernetes, /var/lib/kubelet, /var/lib/etcd, /workspace/cni/bin, /etc/cni/net.d, /etc/containerd, /etc/kubernetes/manifests)
 - Verifies Containerd: service active + CRI endpoint reachable (`crictl info`)
 - Checks for reboot-required state (needs-restarting on RedHat, /var/run/reboot-required on Debian)
 - Documents required network ports by role (control-plane vs worker) and CNI (Cilium VXLAN 8472 UDP, Geneve 6081 UDP; Calico VXLAN 4789 UDP, WireGuard)
@@ -258,7 +258,7 @@ ansible all -i inventories/production/hosts.ini -m shell -a "crictl version"
 - **Prerequisites**: OS baseline, repositories, security, time-sync, containerd must be complete first
 
 ### Kubespray Cluster Deployment (`playbooks/kubernetes.yml`) — **SEPARATE WORKFLOW**
-- Runs Kubespray `cluster.yml` from pinned checkout at `/opt/kubespray/<version>`
+- Runs Kubespray `cluster.yml` from pinned checkout at `/workspace/kubespray/<version>`
 - Requires all node prerequisites to be satisfied first
 - **Opt-in via `ansible-playbook playbooks/kubernetes.yml`**
 - **Does NOT run as part of default site.yml**

@@ -4051,8 +4051,8 @@ scheduler in front of the same playbooks.</p>
 </ol>
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="c1"># Python and Ansible from the internal mirror</span>
-python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>/opt/ansible/venv
-/opt/ansible/venv/bin/pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w">   </span><span class="c1"># pinned, no index fallback</span>
+python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>/workspace/ansible/venv
+/workspace/ansible/venv/bin/pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt<span class="w">   </span><span class="c1"># pinned, no index fallback</span>
 
 <span class="c1"># Collections from the internal Galaxy mirror</span>
 ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml

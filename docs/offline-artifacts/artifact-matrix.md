@@ -20,7 +20,7 @@ Status: `MIRRORED` = present in the internal system and pull-verified. `STAGED` 
 | Kubespray images (all roles) | derived | OCI | upstream registries per role | `harbor.internal/platform/kubespray-images` | containerd, runc, CNI, etcd, pause | capture from staging deploy | digest pinned | containerd mirror | per release | scripted pull loop |
 | etcd | pin | OCI + binary | `https://github.com/etcd-io/etcd` | `harbor.internal/platform/etcd` | none | `skopeo copy` | digest | — | per release | `etcd --version` |
 | containerd | pin | RPM/DEB + binary | `https://github.com/containerd/containerd` | `nexus.internal/rpm`, `nexus.internal/deb` | runc, CNI plugins | `dnf download --resolve` / `apt download` | RPM/DEB signature | `containerd/config.toml` | per release | `containerd --version` |
-| CNI plugins | pin | RPM/DEB + binary | `https://github.com/containernetworking/plugins` | `nexus.internal/rpm`, `nexus.internal/deb` | none | `dnf download --resolve` | RPM/DEB signature | Kubespray `cni_plugins_version` | per release | `/opt/cni/bin/*` present |
+| CNI plugins | pin | RPM/DEB + binary | `https://github.com/containernetworking/plugins` | `nexus.internal/rpm`, `nexus.internal/deb` | none | `dnf download --resolve` | RPM/DEB signature | Kubespray `cni_plugins_version` | per release | `/workspace/cni/bin/*` present |
 | Helm | pin (CLI 3.22.0 in Kubespray; 4.x for the operator tooling) | binary + tar | `https://get.helm.sh` | `nexus.internal/raw` | none | `curl` | sha256 from release page | `HELM_*` env | per release | `helm version` | Helm 3 security fixes end 2027-02-10; plan the Helm 4 migration |
 | kubectl | pin | binary | `https://dl.k8s.io` | `nexus.internal/raw` | none | `curl` | sha256 | — | per release | `kubectl version --client` |
 

@@ -34,7 +34,7 @@ curl -k -H "Authorization: Bearer <admin-token>" \
   https://<keycloak-url>/admin/realms/<realm>/clients
 
 # Check user federation
-kubectl -n keycloak exec <keycloak-pod> -- /opt/keycloak/bin/kcad.sh \
+kubectl -n keycloak exec <keycloak-pod> -- /workspace/keycloak/bin/kcad.sh \
   get users -r <realm>
 ```
 

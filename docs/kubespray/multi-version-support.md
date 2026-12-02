@@ -46,8 +46,8 @@ Rule: **one virtualenv per Kubespray release.** The Ansible version differs betw
 ```bash
 # Per-release environment
 for r in 2.28 2.29 2.30 2.31 2.32; do
-  python3 -m venv /opt/kubespray/venvs/release-$r
-  /opt/kubespray/venvs/release-$r/bin/pip install -r /opt/kubespray/releases/release-$r/requirements.txt
+  python3 -m venv /workspace/kubespray/venvs/release-$r
+  /workspace/kubespray/venvs/release-$r/bin/pip install -r /workspace/kubespray/releases/release-$r/requirements.txt
 done
 ```
 

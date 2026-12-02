@@ -251,9 +251,9 @@ application-base-path=
 context-path=
 jsonp-enabled=false
 https.enabled=true
-https.keystore=file:/opt/sonatype/sonatype-work/conf/keystore.p12
+https.keystore=file:/workspace/sonatype/sonatype-work/conf/keystore.p12
 https.keystore.password=changeit
-https.truststore=file:/opt/sonatype/sonatype-work/conf/truststore.p12
+https.truststore=file:/workspace/sonatype/sonatype-work/conf/truststore.p12
 https.truststore.password=changeit
 ldap.server.url=ldap://ldap.internal:389
 ldap.bind.dn=cn=admin,dc=example,dc=com

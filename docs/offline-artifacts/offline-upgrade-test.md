@@ -56,7 +56,7 @@ Cross-references `` `offline-artifacts/artifact-matrix.md` ``, `` `offline-artif
 
    # Validate CNI plugin
 
-   ls /opt/cni/bin/cilium *
+   ls /workspace/cni/bin/cilium *
 
    ```
 

@@ -19,7 +19,7 @@ etcdctl snapshot save /var/lib/etcd/snapshot-$(date +%F).db \
   --key=/etc/kubernetes/pki/etcd/server.key
 
 # Upgrade Kubespray release
-cd /opt/kubespray
+cd /workspace/kubespray
 git checkout release-2.33
 ansible-playbook -i inventory/<cluster>/hosts.ini upgrade-cluster.yml
 

@@ -18,18 +18,18 @@
 | Gateway version | 0.23.4 | /data/gateway_state.json → code_version: 0.23.4 | High |
 | Gateway API | 127.0.0.1:8642 | /data/gateway_state.json → listener_base | High |
 | Gateway state | running | /data/gateway_state.json → gateway_state: running | High |
-| Hermes home | /opt/data | /data/gateway.pid → "hermes_home": "/opt/data" | Medium (path does not exist in this namespace) |
+| Hermes home | /workspace/data | /data/gateway.pid → "hermes_home": "/workspace/data" | Medium (path does not exist in this namespace) |
 
 ## 2. Important Path Correction
 
-**`/opt/data` does NOT exist** in this namespace (`ls /opt/data` → "No such file or directory"). All Hermes runtime data is actually under `/data`:
+**`/workspace/data` does NOT exist** in this namespace (`ls /workspace/data` → "No such file or directory"). All Hermes runtime data is actually under `/data`:
 - `/data/config.yaml` — Hermes configuration
 - `/data/cron/` — Cron directory
 - `/data/kanban.db` — Kanban database
 - `/data/gateway_state.json` — Gateway state
 - `/data/gateway.sock` — Gateway socket
 
-The gateway's `hermes_home` field reports `/opt/data`, but this path is not accessible in the current execution context. The actual working data directory is `/data`.
+The gateway's `hermes_home` field reports `/workspace/data`, but this path is not accessible in the current execution context. The actual working data directory is `/data`.
 
 ## 3. Model Routing Configuration (from /data/config.yaml)
 

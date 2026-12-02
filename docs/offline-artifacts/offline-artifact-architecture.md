@@ -106,10 +106,10 @@ skopeo copy --dest-daemon=false \
 helm push owner-chart-X.Y.Z.tgz oci://harbor.internal/charts
 
 # Python wheels
-pip install --no-index --find-links=/opt/staging/wheels -r requirements.txt
+pip install --no-index --find-links=/workspace/staging/wheels -r requirements.txt
 
 # Ansible collections
-ansible-galaxy collection install -r requirements.yml -p /opt/collections
+ansible-galaxy collection install -r requirements.yml -p /workspace/collections
 
 # DEB
 sudo apt-get install -y ./staging/deb/*.deb

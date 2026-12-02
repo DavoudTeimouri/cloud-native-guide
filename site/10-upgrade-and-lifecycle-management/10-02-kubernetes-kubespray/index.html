@@ -4142,7 +4142,7 @@ etcdctl<span class="w"> </span>snapshot<span class="w"> </span>save<span class="
 <span class="w">  </span>--key<span class="o">=</span>/etc/kubernetes/pki/etcd/server.key
 
 <span class="c1"># Upgrade Kubespray release</span>
-<span class="nb">cd</span><span class="w"> </span>/opt/kubespray
+<span class="nb">cd</span><span class="w"> </span>/workspace/kubespray
 git<span class="w"> </span>checkout<span class="w"> </span>release-2.33
 ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory/&lt;cluster&gt;/hosts.ini<span class="w"> </span>upgrade-cluster.yml
 

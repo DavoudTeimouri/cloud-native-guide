@@ -53,7 +53,7 @@ extraEnv: |
   - name: JAVA_OPTS_APPEND
     value: "-XX:MaxRAMPercentage=70.0"
 command:
-  - "/opt/keycloak/bin/kc.sh"
+  - "/workspace/keycloak/bin/kc.sh"
   - "start"
   - "--http-enabled=true"
   - "--hostname-strict=false"

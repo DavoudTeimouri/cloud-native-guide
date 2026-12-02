@@ -4605,7 +4605,7 @@ ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </s
 <li>With <code>k8s_swap_policy: "preserve"</code>: keeps existing swap configuration</li>
 <li>Verifies cgroups v2 is enabled (cgroup2fs)</li>
 <li>SELinux/AppArmor: Reports current state, warns if not target state, does NOT blindly change</li>
-<li>Creates required directories (/etc/kubernetes, /var/lib/kubelet, /var/lib/etcd, /opt/cni/bin, /etc/cni/net.d, /etc/containerd, /etc/kubernetes/manifests)</li>
+<li>Creates required directories (/etc/kubernetes, /var/lib/kubelet, /var/lib/etcd, /workspace/cni/bin, /etc/cni/net.d, /etc/containerd, /etc/kubernetes/manifests)</li>
 <li>Verifies Containerd: service active + CRI endpoint reachable (<code>crictl info</code>)</li>
 <li>Checks for reboot-required state (needs-restarting on RedHat, /var/run/reboot-required on Debian)</li>
 <li>Documents required network ports by role (control-plane vs worker) and CNI (Cilium VXLAN 8472 UDP, Geneve 6081 UDP; Calico VXLAN 4789 UDP, WireGuard)</li>
@@ -4615,7 +4615,7 @@ ansible<span class="w"> </span>all<span class="w"> </span>-i<span class="w"> </s
 </ul>
 <h3 id="kubespray-cluster-deployment-playbookskubernetesyml-separate-workflow">Kubespray Cluster Deployment (<code>playbooks/kubernetes.yml</code>) — <strong>SEPARATE WORKFLOW</strong><a class="headerlink" href="#kubespray-cluster-deployment-playbookskubernetesyml-separate-workflow" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Runs Kubespray <code>cluster.yml</code> from pinned checkout at <code>/opt/kubespray/&lt;version&gt;</code></li>
+<li>Runs Kubespray <code>cluster.yml</code> from pinned checkout at <code>/workspace/kubespray/&lt;version&gt;</code></li>
 <li>Requires all node prerequisites to be satisfied first</li>
 <li><strong>Opt-in via <code>ansible-playbook playbooks/kubernetes.yml</code></strong></li>
 <li><strong>Does NOT run as part of default site.yml</strong></li>

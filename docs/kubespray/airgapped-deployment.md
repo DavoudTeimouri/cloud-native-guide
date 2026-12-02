@@ -203,7 +203,7 @@ metallb:
 
 ```bash
 # On site admin host (after sneakernet transfer)
-tar -xzf airgap-mirror-20261028.tar.gz -C /opt/airgap-mirror
+tar -xzf airgap-mirror-20261028.tar.gz -C /workspace/airgap-mirror
 ```
 
 ### 2. Configure local registry as source

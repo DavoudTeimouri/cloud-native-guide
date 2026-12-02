@@ -72,19 +72,19 @@ fi
 
 ```bash
 # Store SBOM in internal artifact repository
-mv staging/SBOM.json /opt/artifacts/sboms/app-name-$(date +%Y%m%d).json
+mv staging/SBOM.json /workspace/artifacts/sboms/app-name-$(date +%Y%m%d).json
 
 # Store Trivy vulnerability report
-mv staging/trivy-fs.json /opt/artifacts/vuln-reports/app-name-$(date +%Y%m%d).json
+mv staging/trivy-fs.json /workspace/artifacts/vuln-reports/app-name-$(date +%Y%m%d).json
 
 # Keep SBOM alongside related artifacts
-cp staging/SBOM.json /opt/artifacts/staging-archives/
+cp staging/SBOM.json /workspace/artifacts/staging-archives/
 ```
 
 ### Repository Layout
 
 ```
-/opt/artifacts/
+/workspace/artifacts/
 ├── sboms/
 │   ├── app-name-20240115.json
 │   └── app-name-20240122.json
@@ -99,8 +99,8 @@ cp staging/SBOM.json /opt/artifacts/staging-archives/
 
 ```bash
 # Write-once, reference-only after verification
-chmod 444 /opt/artifacts/sboms/app-name-*.json
-chmod 444 /opt/artifacts/vuln-reports/app-name-*.json
+chmod 444 /workspace/artifacts/sboms/app-name-*.json
+chmod 444 /workspace/artifacts/vuln-reports/app-name-*.json
 ```
 
 ## Distribution
@@ -109,7 +109,7 @@ chmod 444 /opt/artifacts/vuln-reports/app-name-*.json
 
 ```bash
 # Publish SBOM to internal artifact registry
-curl --upload-file /opt/artifacts/sboms/app-name-20240115.json \
+curl --upload-file /workspace/artifacts/sboms/app-name-20240115.json \
     https://nexus.internal/repository/sboms/app-name-20240115.json
 
 # Distribute via artifact matrix entry
@@ -120,7 +120,7 @@ curl --upload-file /opt/artifacts/sboms/app-name-20240115.json \
 
 ```bash
 # Make SBOM available to security tools
-ln -s /opt/artifacts/sboms/app-name-20240115.json /opt/sbom-current.json
+ln -s /workspace/artifacts/sboms/app-name-20240115.json /workspace/sbom-current.json
 
 # Expose via internal API endpoint
 # Configure Trivy to fetch SBOM from: SBOM_URL=https://nexus.internal/repository/sboms/
@@ -130,11 +130,11 @@ ln -s /opt/artifacts/sboms/app-name-20240115.json /opt/sbom-current.json
 
 ```bash
 # Package SBOM for external compliance reporting
-cp /opt/artifacts/sboms/app-name-20240115.json /tmp/sbom-for-audit.json
+cp /workspace/artifacts/sboms/app-name-20240115.json /tmp/sbom-for-audit.json
 
 # Generate SPDX from CycloneDX
 jq -r '.components[] | {ref: .ref, name: .name, type: .type}' \
-    /opt/artifacts/sboms/app-name-20240115.json > /tmp/sbom-spdx.json
+    /workspace/artifacts/sboms/app-name-20240115.json > /tmp/sbom-spdx.json
 ```
 
 ## Workflow Summary

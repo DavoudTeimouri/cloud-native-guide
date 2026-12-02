@@ -4411,24 +4411,24 @@
 <h2 id="haproxy-reverse-proxy-configuration">HAProxy reverse proxy configuration<a class="headerlink" href="#haproxy-reverse-proxy-configuration" title="Permanent link">&para;</a></h2>
 <h3 id="option-a-docker-compose-container-based">Option A: Docker Compose (container-based)<a class="headerlink" href="#option-a-docker-compose-container-based" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create directory</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/haproxy/<span class="o">{</span>certs,config<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/haproxy/<span class="o">{</span>certs,config<span class="o">}</span>
 
 <span class="c1"># 2. Copy TLS certificates (from internal CA)</span>
-cp<span class="w"> </span>/etc/pki/ca-trust/source/anchors/internal-ca.crt<span class="w"> </span>/opt/haproxy/certs/
-cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/opt/haproxy/certs/harbor.internal.crt
-cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/opt/haproxy/certs/harbor.internal.key
-cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/opt/haproxy/certs/nexus.internal.crt
-cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/opt/haproxy/certs/nexus.internal.key
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/opt/haproxy/certs/gitlab.internal.crt
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/opt/haproxy/certs/gitlab.internal.key
+cp<span class="w"> </span>/etc/pki/ca-trust/source/anchors/internal-ca.crt<span class="w"> </span>/workspace/haproxy/certs/
+cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/workspace/haproxy/certs/harbor.internal.crt
+cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/workspace/haproxy/certs/harbor.internal.key
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/workspace/haproxy/certs/nexus.internal.crt
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/workspace/haproxy/certs/nexus.internal.key
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/workspace/haproxy/certs/gitlab.internal.crt
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/workspace/haproxy/certs/gitlab.internal.key
 
 <span class="c1"># 3. Combine cert + key into single .pem files for HAProxy</span>
-cat<span class="w"> </span>/opt/haproxy/certs/harbor.internal.crt<span class="w"> </span>/opt/haproxy/certs/harbor.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/certs/harbor.internal.pem
-cat<span class="w"> </span>/opt/haproxy/certs/nexus.internal.crt<span class="w"> </span>/opt/haproxy/certs/nexus.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/certs/nexus.internal.pem
-cat<span class="w"> </span>/opt/haproxy/certs/gitlab.internal.crt<span class="w"> </span>/opt/haproxy/certs/gitlab.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/certs/gitlab.internal.pem
+cat<span class="w"> </span>/workspace/haproxy/certs/harbor.internal.crt<span class="w"> </span>/workspace/haproxy/certs/harbor.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/workspace/haproxy/certs/harbor.internal.pem
+cat<span class="w"> </span>/workspace/haproxy/certs/nexus.internal.crt<span class="w"> </span>/workspace/haproxy/certs/nexus.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/workspace/haproxy/certs/nexus.internal.pem
+cat<span class="w"> </span>/workspace/haproxy/certs/gitlab.internal.crt<span class="w"> </span>/workspace/haproxy/certs/gitlab.internal.key<span class="w"> </span>&gt;<span class="w"> </span>/workspace/haproxy/certs/gitlab.internal.pem
 
 <span class="c1"># 4. Create docker-compose.yml</span>
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/haproxy/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">version: '3.8'</span>
 
 <span class="s">services:</span>
@@ -4456,7 +4456,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/docker-compo
 <span class="s">EOF</span>
 
 <span class="c1"># 5. Create haproxy.cfg</span>
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/haproxy.cfg<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/haproxy/haproxy.cfg<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">global</span>
 <span class="s">    log /dev/log local0</span>
 <span class="s">    maxconn 4096</span>
@@ -4525,10 +4525,10 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/haproxy/haproxy.cfg<
 <span class="s">EOF</span>
 
 <span class="c1"># 6. Start</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/haproxy/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/haproxy/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
 
 <span class="c1"># 7. Verify</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/haproxy/docker-compose.yml<span class="w"> </span>ps
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/haproxy/docker-compose.yml<span class="w"> </span>ps
 curl<span class="w"> </span>-sk<span class="w"> </span>-I<span class="w"> </span>https://harbor.internal:443/
 </code></pre></div>
 <p><strong>Customization hints:</strong></p>
@@ -4581,18 +4581,18 @@ curl<span class="w"> </span>-sk<span class="w"> </span>-I<span class="w"> </span
 <h2 id="nginx-reverse-proxy-configuration">NGINX reverse proxy configuration<a class="headerlink" href="#nginx-reverse-proxy-configuration" title="Permanent link">&para;</a></h2>
 <h3 id="option-a-docker-compose-container-based_1">Option A: Docker Compose (container-based)<a class="headerlink" href="#option-a-docker-compose-container-based_1" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># 1. Create directory</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span>/opt/nginx/<span class="o">{</span>certs,config<span class="o">}</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>/workspace/nginx/<span class="o">{</span>certs,config<span class="o">}</span>
 
 <span class="c1"># 2. Copy TLS certificates</span>
-cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/opt/nginx/certs/
-cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/opt/nginx/certs/
-cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/opt/nginx/certs/
-cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/opt/nginx/certs/
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/opt/nginx/certs/
-cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/opt/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/harbor.internal.crt<span class="w"> </span>/workspace/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/harbor.internal.key<span class="w"> </span>/workspace/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.crt<span class="w"> </span>/workspace/nginx/certs/
+cp<span class="w"> </span>/etc/registry/certs/nexus.internal.key<span class="w"> </span>/workspace/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.crt<span class="w"> </span>/workspace/nginx/certs/
+cp<span class="w"> </span>/etc/gitlab/ssl/gitlab.internal.key<span class="w"> </span>/workspace/nginx/certs/
 
 <span class="c1"># 3. Create docker-compose.yml</span>
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/nginx/docker-compose.yml<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">version: '3.8'</span>
 
 <span class="s">services:</span>
@@ -4618,7 +4618,7 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/docker-compose
 <span class="s">EOF</span>
 
 <span class="c1"># 4. Create nginx.conf</span>
-cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/nginx.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/workspace/nginx/nginx.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
 <span class="s">user nginx;</span>
 <span class="s">worker_processes auto;</span>
 <span class="s">error_log /var/log/nginx/error.log;</span>
@@ -4738,10 +4738,10 @@ cat<span class="w"> </span>&gt;<span class="w"> </span>/opt/nginx/nginx.conf<spa
 <span class="s">EOF</span>
 
 <span class="c1"># 5. Start</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/nginx/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/nginx/docker-compose.yml<span class="w"> </span>up<span class="w"> </span>-d
 
 <span class="c1"># 6. Verify</span>
-docker-compose<span class="w"> </span>-f<span class="w"> </span>/opt/nginx/docker-compose.yml<span class="w"> </span>ps
+docker-compose<span class="w"> </span>-f<span class="w"> </span>/workspace/nginx/docker-compose.yml<span class="w"> </span>ps
 curl<span class="w"> </span>-sk<span class="w"> </span>-I<span class="w"> </span>https://harbor.internal:443/
 </code></pre></div>
 <p><strong>Customization hints:</strong></p>

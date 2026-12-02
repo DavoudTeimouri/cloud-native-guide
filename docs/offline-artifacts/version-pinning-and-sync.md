@@ -149,7 +149,7 @@ When drift is detected:
 
 3. **Kubespray/Ansible**: Re-run with pinned release
    ```bash
-   source /opt/kubespray/venvs/release-2.32/bin/activate
+   source /workspace/kubespray/venvs/release-2.32/bin/activate
    ansible-playbook -i inventory/prod cluster.yml
    ```
 

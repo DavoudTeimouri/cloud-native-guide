@@ -4080,20 +4080,20 @@
 </tr>
 <tr>
 <td>Hermes home</td>
-<td>/opt/data</td>
-<td>/data/gateway.pid → "hermes_home": "/opt/data"</td>
+<td>/workspace/data</td>
+<td>/data/gateway.pid → "hermes_home": "/workspace/data"</td>
 <td>Medium (path does not exist in this namespace)</td>
 </tr>
 </tbody>
 </table>
 <h2 id="2-important-path-correction">2. Important Path Correction<a class="headerlink" href="#2-important-path-correction" title="Permanent link">&para;</a></h2>
-<p><strong><code>/opt/data</code> does NOT exist</strong> in this namespace (<code>ls /opt/data</code> → "No such file or directory"). All Hermes runtime data is actually under <code>/data</code>:
+<p><strong><code>/workspace/data</code> does NOT exist</strong> in this namespace (<code>ls /workspace/data</code> → "No such file or directory"). All Hermes runtime data is actually under <code>/data</code>:
 - <code>/data/config.yaml</code> — Hermes configuration
 - <code>/data/cron/</code> — Cron directory
 - <code>/data/kanban.db</code> — Kanban database
 - <code>/data/gateway_state.json</code> — Gateway state
 - <code>/data/gateway.sock</code> — Gateway socket</p>
-<p>The gateway's <code>hermes_home</code> field reports <code>/opt/data</code>, but this path is not accessible in the current execution context. The actual working data directory is <code>/data</code>.</p>
+<p>The gateway's <code>hermes_home</code> field reports <code>/workspace/data</code>, but this path is not accessible in the current execution context. The actual working data directory is <code>/data</code>.</p>
 <h2 id="3-model-routing-configuration-from-dataconfigyaml">3. Model Routing Configuration (from /data/config.yaml)<a class="headerlink" href="#3-model-routing-configuration-from-dataconfigyaml" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

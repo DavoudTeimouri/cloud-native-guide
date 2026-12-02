@@ -4,7 +4,7 @@
 
 ## 1. Database Path
 
-**Verified path:** `/data/kanban.db` (NOT `/opt/data/kanban.db` — `/opt/data` does not exist)
+**Verified path:** `/data/kanban.db` (NOT `/workspace/data/kanban.db` — `/workspace/data` does not exist)
 
 ## 2. File Permissions
 

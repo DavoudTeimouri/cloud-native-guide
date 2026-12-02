@@ -16,7 +16,7 @@
 | Limitation | Impact | Workaround |
 |------------|--------|------------|
 | Docker not available | No container-based orchestration | Use file-based state and direct process execution |
-| `/opt/data` does not exist | Cannot use gateway-reported hermes_home | Use `/data` as actual data directory |
+| `/workspace/data` does not exist | Cannot use gateway-reported hermes_home | Use `/data` as actual data directory |
 | Kanban DB owned by 10000:10000 | Restricted access from some contexts | File-based queue under `/workspace` (rw mount) |
 | No automated restart recovery | Dispatcher not a persistent process | Document procedure for manual restart |
 | Dispatcher is single-process | No concurrent workers | Tasks are independent; sequential execution is sufficient |

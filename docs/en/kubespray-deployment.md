@@ -215,11 +215,11 @@ ansible-playbook -i inventories/kubespray/production/hosts.yml playbooks/kubespr
 ### Control Node Issues
 ```bash
 # Verify virtual environment
-/opt/kubespray-venv/bin/ansible --version
-/opt/kubespray-venv/bin/ansible-galaxy collection list
+/workspace/kubespray-venv/bin/ansible --version
+/workspace/kubespray-venv/bin/ansible-galaxy collection list
 
 # Verify Kubespray source
-cd /opt/kubespray && git describe --tags
+cd /workspace/kubespray && git describe --tags
 ```
 
 ### Target Node Issues

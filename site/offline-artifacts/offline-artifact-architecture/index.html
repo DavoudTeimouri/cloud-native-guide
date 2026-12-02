@@ -4283,10 +4283,10 @@ skopeo<span class="w"> </span>copy<span class="w"> </span>--dest-daemon<span cla
 helm<span class="w"> </span>push<span class="w"> </span>owner-chart-X.Y.Z.tgz<span class="w"> </span>oci://harbor.internal/charts
 
 <span class="c1"># Python wheels</span>
-pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="o">=</span>/opt/staging/wheels<span class="w"> </span>-r<span class="w"> </span>requirements.txt
+pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="o">=</span>/workspace/staging/wheels<span class="w"> </span>-r<span class="w"> </span>requirements.txt
 
 <span class="c1"># Ansible collections</span>
-ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml<span class="w"> </span>-p<span class="w"> </span>/opt/collections
+ansible-galaxy<span class="w"> </span>collection<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.yml<span class="w"> </span>-p<span class="w"> </span>/workspace/collections
 
 <span class="c1"># DEB</span>
 sudo<span class="w"> </span>apt-get<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>./staging/deb/*.deb
