@@ -22,16 +22,40 @@ services:
     container_name: edge-haproxy
     network_mode: host
     restart: unless-stopped
+    init: true
     volumes:
-      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
-      - ./certs:/etc/haproxy/certs:ro
+      - edge-haproxy-cfg:/usr/local/etc/haproxy:ro,z
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,z
+      - ./certs:/etc/haproxy/certs:ro,z
+      - edge-haproxy-run:/run/haproxy:rw,z
+    tmpfs:
+      - /run/haproxy:noexec,nosuid,size=16m
     healthcheck:
       test: ["CMD", "haproxy", "-c", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s
     sysctls:
       net.ipv4.ip_nonlocal_bind: "1"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+      nproc:
+        soft: 1024
+        hard: 4096
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "1.0"
+    cpu_shares: 512
+    pids_limit: 128
+    stop_grace_period: 30s
+    read_only: true
+    extra_hosts:
+      - "harbor.internal:10.10.0.50"
+      - "nexus.internal:10.10.0.51"
+      - "gitlab.internal:10.10.0.52"
     logging:
       driver: json-file
       options:
@@ -40,22 +64,58 @@ services:
     labels:
       app.kubernetes.io/part-of: edge
       app.kubernetes.io/component: dataplane
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
 
   nginx:
     image: harbor.internal/edge/nginx:1.31.8
     container_name: edge-nginx
     network_mode: host
     restart: unless-stopped
+    init: true
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./certs:/etc/nginx/certs:ro
+      - edge-nginx-cfg:/etc/nginx:ro,z
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
+      - ./certs:/etc/nginx/certs:ro,z
+      - edge-nginx-cache:/var/cache/nginx:rw,z
+    tmpfs:
+      - /var/cache/nginx:noexec,nosuid,size=64m
     healthcheck:
       test: ["CMD", "nginx", "-t"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s
     sysctls:
       net.ipv4.ip_nonlocal_bind: "1"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+      nproc:
+        soft: 1024
+        hard: 4096
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "1.0"
+    cpu_shares: 512
+    pids_limit: 128
+    stop_grace_period: 30s
+    read_only: true
+    extra_hosts:
+      - "harbor.internal:10.10.0.50"
+      - "nexus.internal:10.10.0.51"
+      - "gitlab.internal:10.10.0.52"
     logging:
       driver: json-file
       options:
@@ -64,23 +124,55 @@ services:
     labels:
       app.kubernetes.io/part-of: edge
       app.kubernetes.io/component: dataplane
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
 
   keepalived:
     image: harbor.internal/edge/keepalived:v2.4.3
     container_name: edge-keepalived
     network_mode: host
     restart: unless-stopped
+    init: true
     cap_add:
       - NET_ADMIN
       - NET_BROADCAST
       - NET_RAW
       - SYS_MODULE
     volumes:
-      - ./keepalived.conf:/etc/keepalived/keepalived.conf:ro
-      - ./keepalived.d:/etc/keepalived/keepalived.d:ro
+      - edge-keepalived-cfg:/etc/keepalived:ro,z
+      - ./keepalived.conf:/etc/keepalived/keepalived.conf:ro,z
+      - ./keepalived.d:/etc/keepalived/keepalived.d:ro,z
     pid: host
     sysctls:
       net.ipv4.ip_nonlocal_bind: "1"
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+      nproc:
+        soft: 1024
+        hard: 4096
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: "0.5"
+    cpu_shares: 256
+    pids_limit: 64
+    stop_grace_period: 10s
+    read_only: true
+    extra_hosts:
+      - "harbor.internal:10.10.0.50"
+      - "nexus.internal:10.10.0.51"
+      - "gitlab.internal:10.10.0.52"
     logging:
       driver: json-file
       options:
@@ -89,3 +181,39 @@ services:
     labels:
       app.kubernetes.io/part-of: edge
       app.kubernetes.io/component: vrrp
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.125"
+          memory: 128M
+
+volumes:
+  edge-haproxy-cfg:
+    driver: local
+    driver_opts:
+      o: bind
+      device: ./cfg/haproxy
+      type: none
+  edge-haproxy-run:
+    driver: local
+  edge-nginx-cfg:
+    driver: local
+    driver_opts:
+      o: bind
+      device: ./cfg/nginx
+      type: none
+  edge-nginx-cache:
+    driver: local
+  edge-keepalived-cfg:
+    driver: local
+    driver_opts:
+      o: bind
+      device: ./cfg/keepalived
+      type: none
