@@ -1,0 +1,55 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Kubernetes Control Plane",
+    "tags": ["kubernetes", "control-plane"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "type": "stat",
+        "title": "API Server Request Rate",
+        "targets": [
+          {
+            "expr": "sum(rate(apiserver_request_total[5m]))",
+            "legendFormat": "{{verb}} {{resource}}"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }
+      },
+      {
+        "type": "graph",
+        "title": "API Server Request Latency (p99)",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, rate(apiserver_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "{{verb}} {{resource}}"
+          }
+        ],
+        "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }
+      },
+      {
+        "type": "stat",
+        "title": "etcd Disk Usage",
+        "targets": [
+          {
+            "expr": "etcd_db_size_bytes / etcd_server_quota_backend_bytes"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 8, "w": 6, "h": 8 }
+      },
+      {
+        "type": "stat",
+        "title": "etcd Leader Changes",
+        "targets": [
+          {
+            "expr": "rate(etcd_server_leader_changes_seen_total[15m])"
+          }
+        ],
+        "gridPos": { "x": 6, "y": 8, "w": 6, "h": 8 }
+      }
+    ],
+    "schemaVersion": 30,
+    "version": 1,
+    "refresh": "30s"
+  }
+}

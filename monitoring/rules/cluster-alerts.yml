@@ -284,7 +284,118 @@ groups:
           summary: "GitLab high error rate"
           description: "GitLab is returning {{ $value }} 5xx errors per second over the last 5 minutes."
 
-  - name: loadbalancer.rules
+  - name: security.rules
+    rules:
+      - alert: CertExpiringSoon
+        expr: (cert_exporter_cert_not_after_timestamp_seconds - time()) / 86400 < 30
+        for: 1h
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "Certificate {{ $labels.common_name }} expires in {{ $value | humanizeDuration }} days"
+          description: "Certificate {{ $labels.common_name }} on {{ $labels.instance }} expires in less than 30 days."
+
+      - alert: CertExpiringVerySoon
+        expr: (cert_exporter_cert_not_after_timestamp_seconds - time()) / 86400 < 7
+        for: 1h
+        labels:
+          severity: critical
+          service: security
+        annotations:
+          summary: "Certificate {{ $labels.common_name }} expires in {{ $value | humanizeDuration }} days"
+          description: "Certificate {{ $labels.common_name }} on {{ $labels.instance }} expires in less than 7 days."
+
+      - alert: K8sAuthFailureAnomaly
+        expr: rate(kube_apiserver_request_total{code=~\"4..\"}[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "High Kubernetes authentication failure rate"
+          description: "Kubernetes API server is returning {{ $value }} 4xx errors per second, indicating potential authentication attacks."
+
+      - alert: K8sRBACDenial
+        expr: rate(kube_apiserver_request_total{code=\"403\"}[5m]) > 5
+        for: 5m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "High Kubernetes RBAC denial rate"
+          description: "Kubernetes API server is returning {{ $value }} 403 errors per second, indicating potential unauthorized access attempts."
+
+      - alert: AdmissionWebhookRejections
+        expr: rate(apiserver_admission_webhook_rejection_count[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+          service: security
+        annotations:
+          summary: "Kubernetes admission webhook rejections detected"
+          description: "Kubernetes admission webhooks are rejecting requests at a rate of {{ $value }} per second."
+
+      - alert: ArgoCDApplicationOutOfSync
+        expr: argocd_app_info{sync_status=\"OutOfSync\"} == 1
+        for: 15m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "ArgoCD application {{ $labels.app }} is out of sync"
+          description: "ArgoCD application {{ $labels.app }} has been out of sync for more than 15 minutes, indicating potential configuration drift."
+
+      - alert: ArgoCDApplicationDegraded
+        expr: argocd_app_info{health_status=\"Degraded\"} == 1
+        for: 5m
+        labels:
+          severity: critical
+          service: security
+        annotations:
+          summary: "ArgoCD application {{ $labels.app }} is degraded"
+          description: "ArgoCD application {{ $labels.app }} health status is degraded."
+
+      - alert: VeleroBackupFailed
+        expr: velero_backup_failed_total > 0
+        for: 5m
+        labels:
+          severity: critical
+          service: security
+        annotations:
+          summary: "Velero backup failed"
+          description: "Velero backup for {{ $labels.backup }} has failed. Data protection is at risk."
+
+      - alert: VeleroBackupNotRunning
+        expr: increase(velero_backup_total[24h]) == 0
+        for: 24h
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "No Velero backup has run in 24 hours"
+          description: "No successful Velero backup has been recorded in the last 24 hours. Data protection is at risk."
+
+      - alert: PVCCapacityLow
+        expr: kubelet_volume_stats_capacity_bytes / kubelet_volume_stats_available_bytes > 0.85
+        for: 10m
+        labels:
+          severity: warning
+          service: security
+        annotations:
+          summary: "PVC {{ $labels.persistentvolumeclaim }} is {{ $value | humanizePercentage }} full"
+          description: "PVC {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} is more than 85% full."
+
+      - alert: NodeDiskPressure
+        expr: kube_node_status_condition{condition=\"DiskPressure\",status=\"true\"} == 1
+        for: 5m
+        labels:
+          severity: critical
+          service: security
+        annotations:
+          summary: "Node {{ $labels.node }} has disk pressure"
+          description: "Node {{ $labels.node }} is experiencing disk pressure, which may cause pod evictions."
+
     rules:
       - alert: ExternalLBDown
         expr: probe_success == 0
@@ -303,4 +414,28 @@ groups:
         annotations:
           summary: "MetalLB address pool {{ $labels.name }} is exhausted"
           description: "MetalLB address pool {{ $labels.name }} has no more available IPs."
+  - name: slo.rules
+    rules:
+      - alert: SLOControlPlaneFastBurn
+        expr: |
+          (1 - sum(rate(apiserver_request_total{code=~\"5..\"}[5m])) / sum(rate(apiserver_request_total[5m])))
+          > 14.4 * (1 - 0.999) / (30 * 24 * 60 / 5)
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Control-plane error budget burning at >14.4x"
+          description: "Control-plane error budget is burning at more than 14.4x the budget rate over 5 minutes."
+
+      - alert: SLOControlPlaneSlowBurn
+        expr: |
+          (1 - sum(rate(apiserver_request_total{code=~\"5..\"}[6h])) / sum(rate(apiserver_request_total[6h])))
+          > 6 * (1 - 0.999) / (30 * 24 * 60 / 360)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Control-plane error budget burning at >6x"
+          description: "Control-plane error budget is burning at more than 6x the budget rate over 6 hours."
+
 

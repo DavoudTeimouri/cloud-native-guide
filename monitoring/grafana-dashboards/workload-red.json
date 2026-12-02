@@ -1,0 +1,56 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Kubernetes Workload RED",
+    "tags": ["kubernetes", "workload", "red"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "type": "graph",
+        "title": "Request Rate (RED - Rate)",
+        "targets": [
+          {
+            "expr": "sum(rate(kube_pod_container_status_restarts_total[5m])) by (namespace)",
+            "legendFormat": "{{namespace}}"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 }
+      },
+      {
+        "type": "graph",
+        "title": "Error Rate (RED - Errors)",
+        "targets": [
+          {
+            "expr": "sum(rate(kube_pod_container_status_terminated_reason_total{reason=\"OOMKilled\"}[5m])) by (namespace)",
+            "legendFormat": "{{namespace}} OOMKilled"
+          }
+        ],
+        "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 }
+      },
+      {
+        "type": "graph",
+        "title": "Duration (RED - Duration)",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, rate(kubelet_pleg_se_duration_seconds_bucket[5m]))",
+            "legendFormat": "PLEG Duration"
+          }
+        ],
+        "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 }
+      },
+      {
+        "type": "graph",
+        "title": "CPU Throttling",
+        "targets": [
+          {
+            "expr": "sum by (namespace) (rate(container_cpu_cfs_throttled_periods_total[5m])) / sum by (namespace) (rate(container_cpu_cfs_periods_total[5m]))"
+          }
+        ],
+        "gridPos": { "x": 12, "y": 8, "w": 12, "h": 8 }
+      }
+    ],
+    "schemaVersion": 30,
+    "version": 1,
+    "refresh": "30s"
+  }
+}

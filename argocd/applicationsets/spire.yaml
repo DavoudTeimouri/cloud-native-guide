@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: spire
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-spire'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/spiffe/spire-chart.git
+        targetRevision: HEAD
+        helm:
+          releaseName: spire-{{name}}
+          chart: spire
+          values: {}
+      destination:
+        server: '{{server}}'
+        namespace: spire
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

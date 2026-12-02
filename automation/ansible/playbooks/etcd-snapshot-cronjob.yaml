@@ -1,0 +1,56 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: etcd-snapshot-cronjob
+  namespace: kube-system
+spec:
+  schedule: "0 */6 * * *"  # Every 6 hours
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: etcd-snapshot
+            image: k8s.gcr.io/etcd:3.5.9-0
+            command:
+            - /bin/sh
+            - -c
+            - |
+              ETCDCTL_API=3 etcdctl snapshot save /var/etcd/backup/snapshot-$(date +%Y%m%d-%H%M%S).db \
+                --endpoints=https://127.0.0.1:2379 \
+                --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+                --cert=/etc/kubernetes/pki/etcd/peer.crt \
+                --key=/etc/kubernetes/pki/etcd/peer.key
+              # Verify snapshot integrity
+              ETCDCTL_API=3 etcdctl snapshot status /var/etcd/backup/snapshot-$(date +%Y%m%d-%H%M%S).db --write-out=table
+              # Upload to backup repository (object storage)
+              aws s3 cp /var/etcd/backup/snapshot-$(date +%Y%m%d-%H%M%S).db s3://org-etcd-backups/$(date +%Y/%m/%d)/snapshot-$(date +%Y%m%d-%H%M%S).db --storage-class STANDARD_IA
+          volumeMounts:
+          - name: etcd-certs
+            mountPath: /etc/kubernetes/pki/etcd
+            readOnly: true
+          - name: etcd-data
+            mountPath: /var/etcd/backup
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          terminationGracePeriodSeconds: 600
+        volumes:
+        - name: etcd-certs
+          hostPath:
+            path: /etc/kubernetes/pki/etcd
+            type: Directory
+        - name: etcd-data
+          hostPath:
+            path: /var/lib/etcd/backup
+            type: DirectoryOrCreate
+        restartPolicy: OnFailure
+      backoffLimit: 3
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 3
