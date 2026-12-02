@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: gitlab
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-gitlab'
+    spec:
+      project: default
+      source:
+        repoURL: https://gitlab.com/gitlab-org/charts/gitlab.git
+        targetRevision: HEAD
+        helm:
+          releaseName: gitlab-{{name}}
+          chart: gitlab
+          values: {}
+      destination:
+        server: '{{server}}'
+        namespace: gitlab
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

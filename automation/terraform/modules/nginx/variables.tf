@@ -38,3 +38,8 @@ variable "environment" {
   type        = string
   default     = "staging"
 }
+
+variable "ssh_key" {
+  description = "SSH public key for ansible user"
+  type        = string
+}

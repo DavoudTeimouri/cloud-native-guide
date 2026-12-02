@@ -4,57 +4,7 @@ terraform {
       source  = "terraform-provider-openstack/openstack"
       version = "~> 2.0"
     }
-    vsphere = {
-      source  = "terraform-provider-vsphere/vsphere"
-      version = "~> 2.0"
-    }
   }
-}
-
-variable "environment" {
-  description = "Target environment (staging/prod)"
-  type        = string
-  default     = "staging"
-}
-
-variable "vault_addr" {
-  description = "Vault address for OpenStack credential resolution"
-  type        = string
-}
-
-variable "target_cluster" {
-  description = "Cluster to provision"
-  type        = string
-}
-
-variable "node_count" {
-  description = "Number of nodes to provision"
-  type        = number
-  default     = 1
-}
-
-variable "vm_network" {
-  description = "OpenStack internal network name"
-  type        = string
-  default     = "internal"
-}
-
-variable "vm_os_image" {
-  description = "OpenStack OS image name"
-  type        = string
-  default     = "ubuntu-24.04"
-}
-
-variable "vm_flavor" {
-  description = "OpenStack flavor for VMs"
-  type        = string
-  default     = "m1.medium"
-}
-
-variable "vm_username" {
-  description = "SSH key pair name"
-  type        = string
-  default     = "default"
 }
 
 provider "openstack" {
@@ -69,7 +19,7 @@ data "openstack_images_image" "os_image" {
   name = var.vm_os_image
 }
 
-# Vault cluster module (vsphere)
+# Vault cluster module (openstack)
 module "vault" {
   source = "./modules/vault"
   environment = var.environment
@@ -77,6 +27,7 @@ module "vault" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
+  ssh_key = var.vm_username
 }
 
 # Nginx edge LB module (openstack)
@@ -87,9 +38,10 @@ module "nginx_edge" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
+  ssh_key = var.vm_username
 }
 
-# PostgreSQL module (vsphere)
+# PostgreSQL module (openstack)
 module "postgresql" {
   source = "./modules/postgresql"
   environment = var.environment
@@ -97,6 +49,7 @@ module "postgresql" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
+  ssh_key = var.vm_username
 }
 
 # Redis module (openstack)
@@ -107,6 +60,7 @@ module "redis" {
   flavor = var.vm_flavor
   image = var.vm_os_image
   network = var.vm_network
+  ssh_key = var.vm_username
 }
 
 # Legacy direct VM provisioning (for compatibility with existing CI)

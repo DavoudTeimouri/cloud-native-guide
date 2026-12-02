@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: harbor
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-harbor'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/DavoudTeimouri/cloud-native-guide.git
+        targetRevision: HEAD
+        helm:
+          releaseName: harbor-{{name}}
+          chart: harbor/harbor
+          values: {}
+      destination:
+        server: '{{server}}'
+        namespace: harbor
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

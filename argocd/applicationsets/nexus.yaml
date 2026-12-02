@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: nexus
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-nexus'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/DavoudTeimouri/cloud-native-guide.git
+        targetRevision: HEAD
+        helm:
+          releaseName: nexus-{{name}}
+          chart: sonatype/nexus
+          values: {}
+      destination:
+        server: '{{server}}'
+        namespace: nexus
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -1,0 +1,35 @@
+{
+  "name": "Cloud-Native Guide Development",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.11"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "yaml.vscode-yaml",
+        "redhat.vscode-yaml",
+        "hashicorp.terraform",
+        "ms-kubernetes-tools.vscode-kubernetes-tool",
+        "DavidAnson.vscode-markdownlint"
+      ],
+      "settings": {
+        "yaml.schemas": {
+          "https://json.schemastore.org/github-workflow": ".github/workflows/*.yml",
+          "https://argoproj.github.io/argo-rollouts/api/schema/application-set.json": "argocd/applicationsets/*.yaml"
+        }
+      }
+    }
+  },
+  "postCreateCommand": "pip install pyyaml==6.0.2 ansible-core==2.16.5 openstacksdk jmespath && pip install mkdocs markdownlint-cli2 2>/dev/null || true",
+  "mounts": [
+    "source=${localEnv:HOME}/.ssh,target=/home/vscode/.ssh,type=bind,consistency=cached",
+    "source=${localEnv:HOME}/.vault_pass,target=/home/vscode/.vault_pass,type=bind,consistency=cached"
+  ],
+  "remoteUser": "vscode"
+}

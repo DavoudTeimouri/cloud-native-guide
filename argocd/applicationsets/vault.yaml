@@ -1,0 +1,47 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: vault
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-vault'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/DavoudTeimouri/cloud-native-guide.git
+        targetRevision: HEAD
+        helm:
+          releaseName: vault-{{name}}
+          chart: hashicorp/vault
+          values: |
+            server:
+              image:
+                tag: "2.0.4"
+              extraVolumes:
+                - name: certs
+                  secret:
+                    secretName: vault-tls
+              extraVolumeMounts:
+                - name: certs
+                  mountPath: /etc/vault/tls
+      destination:
+        server: '{{server}}'
+        namespace: vault-system
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 5s
+            maxDuration: 300s
+        syncOptions:
+          - CreateNamespace=true

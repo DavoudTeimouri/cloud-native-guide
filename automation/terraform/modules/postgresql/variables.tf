@@ -200,3 +200,31 @@ variable "pgpool_count" {
   type        = number
   default     = 2
 }
+variable "flavor" {
+  description = "OpenStack flavor for PostgreSQL nodes"
+  type        = string
+  default     = "m1.medium"
+}
+
+variable "image" {
+  description = "OpenStack image for PostgreSQL nodes"
+  type        = string
+  default     = "ubuntu-24.04"
+}
+
+variable "floating_ip_pool" {
+  description = "Floating IP pool name"
+  type        = string
+  default     = "public"
+}
+
+variable "security_groups" {
+  description = "Security groups for PostgreSQL nodes"
+  type        = list(string)
+  default     = ["postgresql"]
+}
+
+variable "ssh_key" {
+  description = "SSH public key for ansible user"
+  type        = string
+}

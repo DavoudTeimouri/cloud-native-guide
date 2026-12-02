@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: haproxy
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            environment: production
+  template:
+    metadata:
+      name: '{{name}}-haproxy'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/DavoudTeimouri/cloud-native-guide.git
+        targetRevision: HEAD
+        path: manifests/external-lb
+      destination:
+        server: '{{server}}'
+        namespace: ingress-haproxy
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

@@ -46,7 +46,7 @@ secret_scan:
     name: zricethezav/gitleaks:latest
     entrypoint: [""]
   script:
-    - gitleaks detect --source . --report-format sarif --report-path gitleaks.sarif --exit-code 0
+    - gitleaks detect --source . --report-format sarif --report-path gitleaks.sarif --exit-code 1
   artifacts:
     paths:
       - gitleaks.sarif

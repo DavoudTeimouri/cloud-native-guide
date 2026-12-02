@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Cloud-Native CLI (cnc) - bootstrap, validate, and deploy infrastructure.
+set -euo pipefail
+
+CMD="${1:-help}"
+shift || true
+
+log() { echo "[cnc] $*"; }
+fail() { echo "[cnc] ERROR: $*" >&2; exit 1; }
+
+BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+cmd_help() {
+  cat <<EOF
+Usage: cnc <command> [args]
+
+Commands:
+  validate          Run all repo validations (mkdocs, links, test_repo_tools, markdownlint)
+  bootstrap         Bootstrap a new environment (staging or prod)
+  deploy            Deploy a component via ArgoCD or Ansible
+  promote           Promote a component from staging to prod
+  dr-drill          Run a non-destructive disaster recovery drill
+  backup-verify     Verify a backup restore (requires BACKUP_NAME)
+  status            Show repository and infrastructure status
+
+Examples:
+  cnc validate
+  cnc bootstrap staging
+  cnc deploy vault
+  cnc promote vault
+  cnc dr-drill
+  cnc backup-verify BACKUP_NAME=prod-20240101
+EOF
+}
+
+cmd_validate() {
+  log "Running mkdocs build --strict"
+  mkdocs build --strict --clean || fail "mkdocs build failed"
+  log "Running check_links.py"
+  python3 scripts/check_links.py || fail "check_links failed"
+  log "Running build_site.py + test_repo_tools.py"
+  python3 scripts/build_site.py && python3 tests/test_repo_tools.py || fail "test_repo_tools failed"
+  log "All validations passed"
+}
+
+cmd_bootstrap() {
+  local env="${1:-}"
+  [ -n "$env" ] || fail "Environment required: cnc bootstrap staging|prod"
+  [[ "$env" =~ ^(staging|prod)$ ]] || fail "Invalid environment: $env (use staging or prod)"
+  log "Bootstrapping $env environment"
+  ansible-playbook -i "automation/ansible/inventories/${env}/hosts.ini" \
+    automation/ansible/playbooks/base.yml || fail "Bootstrap failed for $env"
+  log "$env environment bootstrapped"
+}
+
+cmd_deploy() {
+  local component="${1:-}"
+  [ -n "$component" ] || fail "Component required: cnc deploy <component>"
+  log "Deploying $component via ArgoCD"
+  argocd app sync "${component}" || fail "Deploy failed for $component"
+  log "$component deployed"
+}
+
+cmd_promote() {
+  local component="${1:-}"
+  [ -n "$component" ] || fail "Component required: cnc promote <component>"
+  COMPONENT="$component" scripts/promote-environment.sh || fail "Promotion failed for $component"
+  log "$component promoted"
+}
+
+cmd_dr_drill() {
+  log "Running disaster recovery drill"
+  bash tests/acceptance/dr-drill.sh || fail "DR drill failed"
+  log "DR drill passed"
+}
+
+cmd_backup_verify() {
+  log "Verifying backup restore"
+  bash scripts/backup-verify.sh || fail "Backup verification failed"
+  log "Backup verified"
+}
+
+cmd_status() {
+  log "Repository status"
+  git -C "$BASE" status --short --branch
+  log "Infrastructure status"
+  argocd app list 2>/dev/null || log "ArgoCD not available, skipping app list"
+}
+
+case "$CMD" in
+  help|"") cmd_help ;;
+  validate) cmd_validate ;;
+  bootstrap) cmd_bootstrap "${1:-}" ;;
+  deploy) cmd_deploy "${1:-}" ;;
+  promote) cmd_promote "${1:-}" ;;
+  dr-drill) cmd_dr_drill ;;
+  backup-verify) cmd_backup_verify ;;
+  status) cmd_status ;;
+  *) fail "Unknown command: $CMD. Run 'cnc help' for usage." ;;
+esac

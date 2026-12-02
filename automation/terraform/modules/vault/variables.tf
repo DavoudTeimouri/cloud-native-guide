@@ -118,3 +118,8 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+variable "floating_ip_pool" {
+  description = "Floating IP pool name"
+  type        = string
+  default     = "public"
+}

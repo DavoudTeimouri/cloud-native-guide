@@ -1,3 +1,12 @@
+terraform {
+  required_providers {
+    openstack = {
+      source  = "terraform-provider-openstack/openstack"
+      version = "~> 2.0"
+    }
+  }
+}
+
 resource "openstack_compute_instance_v2" "nginx_edge" {
   count      = var.node_count
   name       = "nginx-edge-${count.index + 1}"
@@ -5,6 +14,7 @@ resource "openstack_compute_instance_v2" "nginx_edge" {
   image_name  = var.image
   networks   = [{ name = var.network }]
   security_groups = var.security_groups
+  key_pair   = var.ssh_key
 
   metadata = {
     role = "nginx-edge-lb"

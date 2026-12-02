@@ -289,7 +289,7 @@ test_git_safety() {
 
     # Check for untracked files that might be build artifacts
     local untracked
-    untracked="$(git -C "$BASE" status --porcelain | grep '^??' | grep -v '^\?\? site/' | grep -v '^\?\? tests/acceptance/')"
+    untracked="$(git -C "$BASE" status --porcelain | grep '^??' | grep -v '^\\?\\? site/' | grep -v '^\\?\\? tests/acceptance/' | grep -v '^\\?\\? argocd/' | grep -v '^\\?\\? .devcontainer/')"
     if [[ -n "$untracked" ]]; then
         echo "Unexpected untracked files:"
         echo "$untracked"

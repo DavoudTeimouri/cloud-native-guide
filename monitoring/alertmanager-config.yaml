@@ -11,15 +11,15 @@ route:
   repeat_interval: 4h
   receiver: 'team-infra'
   routes:
-    - match:
-        severity: critical
+    - matchers:
+        - severity="critical"
       receiver: 'team-infra-critical'
       repeat_interval: 15m
-    - match:
-        service: vault
+    - matchers:
+        - service="vault"
       receiver: 'team-security'
-    - match:
-        service: ceph
+    - matchers:
+        - service="ceph"
       receiver: 'team-storage'
 
 receivers:
@@ -32,7 +32,6 @@ receivers:
   - name: 'team-infra-critical'
     email_configs:
       - to: 'infra-team-critical@cloud-native.internal'
-        severity: 'critical'
     slack_configs:
       - channel: '#alerts-critical'
         send_resolved: true
@@ -50,13 +49,13 @@ receivers:
         send_resolved: true
 
 inhibit_rules:
-  - source_match:
-      severity: 'critical'
-    target_match:
-      severity: 'warning'
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity="warning"
     equal: ['alertname', 'cluster', 'service']
-  - source_match:
-      severity: 'warning'
-    target_match:
-      severity: 'info'
+  - source_matchers:
+      - severity="warning"
+    target_matchers:
+      - severity="info"
     equal: ['alertname', 'cluster', 'service']

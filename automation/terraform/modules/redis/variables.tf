@@ -163,8 +163,15 @@ variable "sentinel_memory" {
   description = "Memory in MB for Sentinel nodes"
   type        = number
   default     = 1024
-}variable "environment" {
+}
+
+variable "environment" {
   description = "Target environment (staging/prod)"
   type        = string
   default     = "staging"
+}
+
+variable "ssh_key" {
+  description = "SSH public key for ansible user"
+  type        = string
 }
