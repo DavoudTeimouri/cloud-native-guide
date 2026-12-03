@@ -157,6 +157,8 @@ nav:
       - Monitoring Review & Vulnerability Management: 11-maintenance-and-operations/11-monitoring-review-vuln-mgmt.md
       - Repo Sync, Log Retention, Config Drift: 11-maintenance-and-operations/11-repo-sync-log-retention-drift.md
       - Hardware Maintenance, Node Replacement, DR Exercise: 11-maintenance-and-operations/11-hardware-node-replacement-dr-exercise.md
+  - Deployment Guide:
+      - Step-by-Step from Scratch: 09-deployment-guide/index.md
   - Shared:
       - Network Matrix: shared/network-matrix/index.md
       - Version & Compatibility Matrix: shared/matrices/version-matrix/index.md

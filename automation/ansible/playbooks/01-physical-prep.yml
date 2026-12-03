@@ -1,0 +1,55 @@
+---
+# 01-physical-prep.yml — Physical infrastructure preparation
+# Runs on bare-metal hosts: BIOS/UEFI, NIC bonding, RAID, BMC/IPMI, multipathing
+- name: Prepare physical infrastructure
+  hosts: all
+  become: yes
+  vars:
+    bond_mode: "4"  # 802.3ad/LACP
+    bond_miimon: 100
+  tasks:
+    - name: Configure kernel parameters for virtualization and networking
+      sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+        reload: yes
+      loop:
+        - { key: "net.ipv4.ip_forward", value: "1" }
+        - { key: "net.bridge.bridge-nf-call-iptables", value: "1" }
+        - { key: "net.bridge.bridge-nf-call-ip6tables", value: "1" }
+
+    - name: Install hardware management tools
+      package:
+        name:
+          - ipmitool
+          - smartmontools
+          - ethtool
+          - multipath-tools
+        state: present
+
+    - name: Configure multipathing
+      copy:
+        dest: /etc/multipath.conf
+        content: |
+          defaults {
+              user_friendly_names yes
+              find_multipaths yes
+          }
+          blacklist {
+              devnode "^(ram|raw|loop|fd|md|dm-|sr|scd|st)[0-9]*"
+          }
+        mode: "0644"
+      notify: restart multipathd
+
+    - name: Enable and start multipathd
+      systemd:
+        name: multipathd
+        enabled: yes
+        state: started
+
+  handlers:
+    - name: restart multipathd
+      systemd:
+        name: multipathd
+        state: restarted

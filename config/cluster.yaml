@@ -1,0 +1,68 @@
+# Enterprise Cloud-Native Cluster Configuration
+# Single source of truth for all deployment phases.
+# Copy this file, edit for your environment, then run: ./deploy.sh --config config/cluster.yaml
+
+cluster:
+  name: "prod"
+  domain: "internal"
+  dns_server: "10.10.0.10"
+  ntp_server: "10.10.0.10"
+  ssh_user: "ansible"
+  ssh_key: "~/.ssh/id_ed25519"
+  vault_addr: "https://vault.internal:8200"
+
+network:
+  dmz_cidr: "10.60.0.0/24"
+  mgmt_cidr: "10.20.0.0/24"
+  workload_cidr: "10.30.0.0/24"
+  storage_cidr: "10.40.0.0/24"
+  database_cidr: "10.80.0.0/24"
+  lb_vip: "10.60.0.10"
+
+nodes:
+  control_plane:
+    count: 3
+    cpus: 4
+    memory: 16384
+    disk: 100
+    ip_base: "10.10.0"
+    ip_start: 10
+  workers:
+    count: 5
+    cpus: 8
+    memory: 32768
+    disk: 200
+    ip_base: "10.10.0"
+    ip_start: 20
+  storage:
+    count: 3
+    cpus: 8
+    memory: 32768
+    disk: 2000
+    ip_base: "10.10.0"
+    ip_start: 30
+  load_balancers:
+    count: 2
+    cpus: 4
+    memory: 8192
+    disk: 100
+    ip_base: "10.10.0"
+    ip_start: 40
+
+hypervisor: "vsphere"   # vsphere | libvirt | proxmox | openstack
+
+components:
+  container_runtime: "containerd"
+  cni: "cilium"
+  kube_proxy_mode: "none"
+  ingress: "nginx-gateway-fabric"
+  load_balancer: "haproxy-keepalived"
+  sds: "ceph"
+  gitops: "argocd"
+  secrets: "vault"
+  monitoring: "prometheus-grafana"
+  logging: "loki-fluent-bit"
+
+air_gapped: false
+internal_registry: "harbor.internal:5000"
+
