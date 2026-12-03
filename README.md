@@ -44,7 +44,7 @@ The decisions that shape everything else. Full reasoning in the ADR, referenced 
 | Kubernetes topology | 3 control-plane nodes with stacked etcd; 5 documented as the reference topology for larger sites | ADR-0002, ADR-0003 |
 | CNI | Cilium, kube-proxy-free, with Hubble | ADR-0006 |
 | Container runtime | containerd (2.3.7 under Kubespray release-2.32) | ADR-0005 |
-| Service mesh | **None at v1.** Adopt only when the threshold in `service-mesh/evaluation.md` is met. Istio 1.31.3 (sidecar or ambient) has a full deployment, mTLS-staging and revision-based upgrade procedure: `service-mesh/istio/istio-deployment.md` | ADR-0009 |
+| Service mesh | **None at v1.** Adopt only when the threshold in `docs/service-mesh/evaluation.md` is met. Istio 1.31.3 (sidecar or ambient) has a full deployment, mTLS-staging and revision-based upgrade procedure: `docs/service-mesh/istio/istio-deployment.md` | ADR-0009 |
 | GPU sharing | MIG for production multi-tenancy, time-slicing for development only (no VRAM isolation) | ADR-0022 |
 | LLM serving | vLLM primary, llama.cpp for small or quantized models | ADR-0023 |
 | External load balancer | Tiered active/active edge: HAProxy (L4, active health checks) and Nginx (L7, TLS) on host network via Docker Compose, Keepalived with unicast peers. Tier 2 = two VIPs balanced by router ECMP/BGP; tier 3 = DNS/GSLB. A single VRRP VIP is active/standby, not active/active | ADR-0028, ADR-0004 |
@@ -59,7 +59,7 @@ cluster: pick the deployment method, the Kubespray release and the components, f
 values, then read the ordered plan and download the configuration files.
 
 The site holds no independent knowledge. Components, steps and exports come from
-`catalog/catalog.json`; versions come from `compatibility/version-matrix.md`, and only rows
+`docs/catalog/catalog.json`; versions come from `docs/shared/matrices/version-matrix/index.md`, and only rows
 marked `VERIFIED` are used. A build check fails when the generated data no longer matches the
 sources, so the site cannot drift from the documents. Details: `site/README.md`.
 
@@ -106,11 +106,11 @@ buttons sit at the bottom of every page, below the content, with the page counte
    domain, kernel arguments, swap, transparent huge pages, max pods, file descriptors, SELinux,
    firewall backend, audit retention, unattended security updates, and the CA bundle. Local
    accounts only; nodes are never joined to a directory. Reference:
-   `operating-systems/host-configuration.md`.
+   `docs/02-components/2.1-operating-systems.md`.
 5. **Storage** — Rook-Ceph inside the cluster, or cephadm on dedicated hosts with **Podman or
    Docker**. cephadm gets one node group per role: MON, MGR, OSD, MDS and RGW each have their own
    count and first address, so no role shares a host by accident. Rook gets the OSD worker count,
-   device filter and StorageClass names. Reference: `storage/ceph/cephadm-deployment.md`.
+   device filter and StorageClass names. Reference: `docs/07-software-defined-storage/7.4-independent-ceph.md`.
 6. **Traffic** — edge node count, edge VIP, MetalLB pool, DMZ CIDR, the VRRP pass phrase, and the
    ingress controller.
 7. **Network and offline artifacts** — the seven CIDRs, the API VIP, registry and file-mirror
@@ -121,7 +121,7 @@ buttons sit at the bottom of every page, below the content, with the page counte
    the deploy script: cert-manager (Vault PKI or a bootstrap issuer), Metrics Server, Vertical Pod
    Autoscaler (recommendation or auto), Descheduler (dry-run or eviction), external-dns (RFC2136
    or CoreDNS etcd), Trivy Operator, OpenTelemetry Collector. Reference:
-   `addons/platform-addons.md`.
+   `docs/addons/platform-addons.md`.
 10. **Review** — sizing totals per role, every resolved version, the filtered implementation
     steps, and the generated files: inventories for both clusters, Kubespray group vars, cephadm
     bootstrap and per-role service spec, MetalLB pool, Keepalived, edge Compose stack, bootstrap
