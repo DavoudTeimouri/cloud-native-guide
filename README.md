@@ -22,6 +22,7 @@ Production-oriented deployment and operations guide for on-premises and air-gapp
 | **[Scaling & Expansion](docs/09-scaling-and-expansion/index.md)** | Adding physical servers & VMs, expanding K8s clusters, adding app clusters, expanding worker/GPU pools, expanding Ceph & storage | [docs/09-scaling-and-expansion/index.md](docs/09-scaling-and-expansion/index.md) |
 | **[Upgrade & Lifecycle Management](docs/10-upgrade-and-lifecycle-management/index.md)** | OS/firmware/hypervisor, K8s & Kubespray, CNI/CSI/add-ons/Argo CD, Ceph/Rook/storage, LB/GitLab/Nexus/Harbor, monitoring | [docs/10-upgrade-and-lifecycle-management/index.md](docs/10-upgrade-and-lifecycle-management/index.md) |
 | **[Maintenance & Operations](docs/11-maintenance-and-operations/index.md)** | Daily/weekly/monthly ops, quarterly capacity review, security patching, backup verification, storage health, monitoring review, DR exercise | [docs/11-maintenance-and-operations/index.md](docs/11-maintenance-and-operations/index.md) |
+| **[Shared](docs/shared/index.md)** | Network matrix, version & compatibility matrix, templates, diagrams — referenced by all sections | [docs/shared/index.md](docs/shared/index.md) |
 
 ## Scope
 
@@ -43,10 +44,10 @@ Production-oriented deployment and operations guide for on-premises and air-gapp
 
 | Item | Value |
 |---|---|
-| Markdown files | 554 (`docs/` + root) |
+| Markdown files | 554 (`docs/`) + 5 (root: README.md, USER.md, MEMORY.md, PLAN-future.md, CONTRIBUTING.md) |
 | ADRs | 31 (`docs/decisions/ADR-0001` .. `ADR-0031`) |
 | Repository self-check | `tests/test_repo_tools.py` — all checks passing |
-| Acceptance tests | `tests/acceptance/run.sh` — 9 tests |
+| Acceptance tests | `tests/acceptance/run.sh` — 9 repo validation tests (86 canonical test IDs documented in requirements/, none pre-marked as passed) |
 
 ## Key platform decisions
 

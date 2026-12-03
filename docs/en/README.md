@@ -44,7 +44,7 @@ Work through sections 01–11 in order. Do not start section N+1 until section N
 
 - [Component Guide Template](../requirements/component-guide-template.md)
 - [Implementation Roadmap](../requirements/implementation-roadmap.md)
-- [Version & Compatibility Matrix](../compatibility/version-matrix.md)
+- [Version & Compatibility Matrix](../shared/matrices/version-matrix/index.md)
 - [Platform Standards](../requirements/platform-standards.md)
 - [Acceptance Criteria](../requirements/acceptance-criteria.md)
 - [Validation Strategy](../requirements/validation-strategy.md)
