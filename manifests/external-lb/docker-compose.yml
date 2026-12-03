@@ -1,219 +1,37 @@
-name: edge
-
-# External load balancer stack: HAProxy (L4 + active health checks) and/or
-# Nginx (L7 policy and TLS termination), plus Keepalived for the VIP.
-#
-# All services use host networking:
-#   - VRRP advertisements must leave from the physical interface
-#   - the dataplane binds 0.0.0.0 and must hold its socket across a VIP move
-#
-# Set the profile env var to choose the shape:
-#   edge-nginx-only  -> Nginx terminates TLS, Keepalived owns the VIP
-#   edge-haproxy-only-> HAProxy owns the edge in mode tcp, Nginx runs L7 behind it
-#   edge-full        -> both, HAProxy in front of Nginx
-#
-# Deploy on every edge node with the same file. Node-specific values (unicast
-# peers, router_id, priority) come from keepalived.conf, which Ansible
-# renders per node from the inventory.
-
+version: "3.8"
 services:
   haproxy:
-    image: harbor.internal/edge/haproxy:3.2.26
-    container_name: edge-haproxy
-    network_mode: host
-    restart: unless-stopped
-    init: true
+    image: haproxy:2.8
+    container_name: haproxy
+    restart: always
+    ports:
+      - "6443:6443"
+      - "80:80"
+      - "443:443"
+      - "8404:8404"
     volumes:
-      - edge-haproxy-cfg:/usr/local/etc/haproxy:ro,z
-      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro,z
-      - ./certs:/etc/haproxy/certs:ro,z
-      - edge-haproxy-run:/run/haproxy:rw,z
-    tmpfs:
-      - /run/haproxy:noexec,nosuid,size=16m
-    healthcheck:
-      test: ["CMD", "haproxy", "-c", "-f", "/usr/local/etc/haproxy/haproxy.cfg"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    sysctls:
-      net.ipv4.ip_nonlocal_bind: "1"
-    ulimits:
-      nofile:
-        soft: 65536
-        hard: 65536
-      nproc:
-        soft: 1024
-        hard: 4096
-    mem_limit: 512m
-    memswap_limit: 512m
-    cpus: "1.0"
-    cpu_shares: 512
-    pids_limit: 128
-    stop_grace_period: 30s
-    read_only: true
-    extra_hosts:
-      - "harbor.internal:10.10.0.50"
-      - "nexus.internal:10.10.0.51"
-      - "gitlab.internal:10.10.0.52"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    labels:
-      app.kubernetes.io/part-of: edge
-      app.kubernetes.io/component: dataplane
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-      resources:
-        limits:
-          cpus: "1.0"
-          memory: 512M
-        reservations:
-          cpus: "0.25"
-          memory: 256M
-
-  nginx:
-    image: harbor.internal/edge/nginx:1.31.8
-    container_name: edge-nginx
-    network_mode: host
-    restart: unless-stopped
-    init: true
-    volumes:
-      - edge-nginx-cfg:/etc/nginx:ro,z
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro,z
-      - ./certs:/etc/nginx/certs:ro,z
-      - edge-nginx-cache:/var/cache/nginx:rw,z
-    tmpfs:
-      - /var/cache/nginx:noexec,nosuid,size=64m
-    healthcheck:
-      test: ["CMD", "nginx", "-t"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    sysctls:
-      net.ipv4.ip_nonlocal_bind: "1"
-    ulimits:
-      nofile:
-        soft: 65536
-        hard: 65536
-      nproc:
-        soft: 1024
-        hard: 4096
-    mem_limit: 512m
-    memswap_limit: 512m
-    cpus: "1.0"
-    cpu_shares: 512
-    pids_limit: 128
-    stop_grace_period: 30s
-    read_only: true
-    extra_hosts:
-      - "harbor.internal:10.10.0.50"
-      - "nexus.internal:10.10.0.51"
-      - "gitlab.internal:10.10.0.52"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    labels:
-      app.kubernetes.io/part-of: edge
-      app.kubernetes.io/component: dataplane
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-      resources:
-        limits:
-          cpus: "1.0"
-          memory: 512M
-        reservations:
-          cpus: "0.25"
-          memory: 256M
-
-  keepalived:
-    image: harbor.internal/edge/keepalived:v2.4.3
-    container_name: edge-keepalived
-    network_mode: host
-    restart: unless-stopped
-    init: true
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    networks:
+      - lb-net
     cap_add:
       - NET_ADMIN
-      - NET_BROADCAST
+  keepalived:
+    image: osixia/keepalived:latest
+    container_name: keepalived
+    restart: always
+    cap_add:
+      - NET_ADMIN
       - NET_RAW
-      - SYS_MODULE
     volumes:
-      - edge-keepalived-cfg:/etc/keepalived:ro,z
-      - ./keepalived.conf:/etc/keepalived/keepalived.conf:ro,z
-      - ./keepalived.d:/etc/keepalived/keepalived.d:ro,z
-    pid: host
-    sysctls:
-      net.ipv4.ip_nonlocal_bind: "1"
-    ulimits:
-      nofile:
-        soft: 65536
-        hard: 65536
-      nproc:
-        soft: 1024
-        hard: 4096
-    mem_limit: 256m
-    memswap_limit: 256m
-    cpus: "0.5"
-    cpu_shares: 256
-    pids_limit: 64
-    stop_grace_period: 10s
-    read_only: true
-    extra_hosts:
-      - "harbor.internal:10.10.0.50"
-      - "nexus.internal:10.10.0.51"
-      - "gitlab.internal:10.10.0.52"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    labels:
-      app.kubernetes.io/part-of: edge
-      app.kubernetes.io/component: vrrp
-    deploy:
-      restart_policy:
-        condition: on-failure
-        delay: 5s
-        max_attempts: 3
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
-        reservations:
-          cpus: "0.125"
-          memory: 128M
-
-volumes:
-  edge-haproxy-cfg:
-    driver: local
-    driver_opts:
-      o: bind
-      device: ./cfg/haproxy
-      type: none
-  edge-haproxy-run:
-    driver: local
-  edge-nginx-cfg:
-    driver: local
-    driver_opts:
-      o: bind
-      device: ./cfg/nginx
-      type: none
-  edge-nginx-cache:
-    driver: local
-  edge-keepalived-cfg:
-    driver: local
-    driver_opts:
-      o: bind
-      device: ./cfg/keepalived
-      type: none
+      - ./keepalived/keepalived.conf:/usr/local/etc/keepalived/keepalived.conf:ro
+    network_mode: host
+    environment:
+      - KEEPALIVED_INTERFACE=eth0
+      - KEEPALIVED_VIRTUAL_ROUTER_ID=51
+      - KEEPALIVED_PRIORITY=100
+      - KEEPALIVED_VIRTUAL_IPADDRESS=10.60.0.10/24
+    networks:
+      - lb-net
+networks:
+  lb-net:
+    driver: bridge

@@ -1,0 +1,53 @@
+version: "3.8"
+services:
+  harbor:
+    image: goharbor/harbor-portal:latest
+    container_name: harbor-portal
+    restart: always
+    networks:
+      - harbor
+    ports:
+      - "80:80"
+      - "443:443"
+      - "4443:4443"
+    environment:
+      - TZ=UTC
+  harbor-core:
+    image: goharbor/harbor-core:latest
+    container_name: harbor-core
+    restart: always
+    networks:
+      - harbor
+    depends_on:
+      - redis
+      - postgresql
+      - registry
+  registry:
+    image: goharbor/registry-photon:latest
+    container_name: registry
+    restart: always
+    networks:
+      - harbor
+    volumes:
+      - ./data:/storage
+  redis:
+    image: goharbor/redis-photon:latest
+    container_name: redis
+    restart: always
+    networks:
+      - harbor
+  postgresql:
+    image: goharbor/harbor-db:latest
+    container_name: postgresql
+    restart: always
+    networks:
+      - harbor
+    environment:
+      - POSTGRES_USER=harbor
+      - POSTGRES_PASSWORD=Harbor12345
+      - POSTGRES_DB=registry
+    volumes:
+      - ./data/database:/var/lib/postgresql/data
+networks:
+  harbor:
+    driver: bridge

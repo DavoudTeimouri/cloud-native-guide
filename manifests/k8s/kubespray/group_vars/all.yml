@@ -1,0 +1,13 @@
+kube_version: v1.32.0
+kube_network_plugin: cilium
+kube_proxy_mode: none
+kube_service_addresses: 10.233.0.0/18
+kube_pods_subnet: 10.234.0.0/16
+enable_coredns: true
+cilium_enable_endpoint_health_checking: true
+cilium_enable_identity_mark: true
+cilium_hubble_enabled: true
+etcd_deployment_type: host
+container_manager: containerd
+etcd_data_dir: /var/lib/etcd
+kubelet_max_pods: 110
