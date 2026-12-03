@@ -55,6 +55,7 @@ nav:
       - Infrastructure Components: 01-overview-and-architecture/1.7-infrastructure-components.md
       - Technologies & Alternatives: 01-overview-and-architecture/1.8-technologies-and-alternatives.md
       - Standards & Best Practices: 01-overview-and-architecture/1.9-standards-and-best-practices.md
+      - Prerequisites & Bootstrap Checklist: 01-overview-and-architecture/1.10-prerequisites-bootstrap-checklist.md
   - Platform Preparation:
       - Physical vs Virtual Machines: 02-components/2.2-physical-vs-vm.md
       - Physical Infrastructure Preparation: 02-components/2.3-physical-infra-prep.md
@@ -128,6 +129,7 @@ nav:
       - Certificates & TLS: 08-troubleshooting-and-diagnostics/08-certificates-and-tls.md
       - Performance: 08-troubleshooting-and-diagnostics/08-performance.md
       - HA & Failover: 08-troubleshooting-and-diagnostics/08-ha-and-failover.md
+      - Incident Response Runbook: 08-troubleshooting-and-diagnostics/08-incident-response-runbook.md
   - Scaling & Expansion:
       - Adding Physical Servers & VMs: 09-scaling-and-expansion/09-adding-physical-vm.md
       - Expanding Kubernetes Clusters: 09-scaling-and-expansion/09-expanding-k8s-clusters.md

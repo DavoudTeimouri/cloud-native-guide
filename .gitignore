@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 site/data.json
+site/
 automation/ansible/.vault_pass
 automation/ansible/.ansible/
 tests/acceptance/results.md
