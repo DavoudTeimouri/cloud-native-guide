@@ -6,37 +6,33 @@ Welcome to the Cloud-Native Stack Implementation Guide — a practical, producti
 
 | Role | Start Here |
 |---|---|
-| Platform Architect | [Reference Architecture](../architecture/00-overview.md) |
+| Platform Architect | [Reference Architecture](../01-overview-and-architecture/1.2-reference-architectures.md) |
 | DevOps Engineer | [Implementation Roadmap](../requirements/implementation-roadmap.md) |
 | Security Engineer | [Security Standards](../requirements/platform-standards.md) |
-| Storage Engineer | [Ceph Deployment](../storage/ceph/cephadm-deployment.md) |
-| Kubernetes Engineer | [Kubespray Deployment](../kubespray/kubespray-deployment.md) |
+| Storage Engineer | [Ceph Deployment](../07-software-defined-storage/7.4-independent-ceph.md) |
+| Kubernetes Engineer | [Kubespray Deployment](../06-kubernetes-infrastructure/6.2-deployment-methods.md) |
 
-## Documentation Structure
+## Numbered Sections
 
-| Directory | Purpose |
-|---|---|
-| [architecture/](../architecture/) | Reference architecture, topology, failure domains |
-| [requirements/](../requirements/) | Requirements, roadmap, standards, validation, acceptance criteria |
-| [decisions/](../decisions/) | Architecture Decision Records (ADR-0001..ADR-0027) |
-| [compatibility/](../compatibility/) | Version matrix, compatibility constraints |
-| [operating-systems/](../operating-systems/) | Ubuntu 24.04 LTS, Oracle Linux 9 baselines |
-| [automation/](../automation/) | Ansible, GitLab CI, Terraform |
-| [kubespray/](../kubespray/) | Kubespray deployment, multi-version support |
-| [kubernetes/](../kubernetes/) | CNI, CSI, Ingress, Add-ons, Security |
-| [storage/](../storage/) | Ceph, Rook-Ceph, alternatives |
-| [management-cluster/](../management-cluster/) | Rancher, Argo CD, Keycloak |
-| [identity/](../identity/) | Keycloak, SSSD/realmd, AD/LDAP |
-| [secrets-management/](../secrets-management/) | Vault, PKI, Kubernetes integration |
-| [monitoring/](../monitoring/) | Prometheus, Grafana, Loki, Alertmanager |
-| [logging/](../logging/) | Log pipeline, Fluent Bit, Loki |
-| [security/](../security/) | Gatekeeper, Kyverno, Falco, PSS |
-| [service-mesh/](../service-mesh/) | Evaluation and adoption criteria |
-| [offline-artifacts/](../offline-artifacts/) | Air-gap artifact matrix, staging |
-| [lifecycle/](../lifecycle/) | Upgrades, backup, disaster recovery |
-| troubleshooting/ | Symptom-driven runbooks |
-| scripts/ | Version refresh, matrix generators, ADR generator |
-| tests/ | Repository self-check, acceptance tests |
+Work through sections 01–11 in order. Do not start section N+1 until section N validation passes. All versions are pinned from the [shared version & compatibility matrix](../shared/matrices/version-matrix/index.md).
+
+| Section | What it covers | Start here |
+|---|---|---|
+| **[Overview](../01-overview-and-architecture/index.md)** | Orientation: architecture, sizing, network matrix, air-gapped models, repositories/registries, components, technologies, standards, design principles | [01-overview-and-architecture/index.md](../01-overview-and-architecture/index.md) |
+| **[Platform Preparation](../02-components/index.md)** | Physical vs virtual, physical infrastructure prep (NIC teaming, RAID, BMC/IPMI), virtualization platform prep (vSphere, KVM/Proxmox, oVirt, OpenStack), OS by role | [02-components/index.md](../02-components/index.md) |
+| **[Server Preparation](../02-components/2.5-os-prep-by-role.md)** | Operating systems, OS preparation by role, operation server architecture, required tools, network access matrix, operational workflows | [02-components/2.5-os-prep-by-role.md](../02-components/2.5-os-prep-by-role.md) |
+| **[Installation & Configuration](../03-repository-registry/index.md)** | Repository & registry management, software-defined storage (SDS), Kubernetes, external load balancers | [03-repository-registry/index.md](../03-repository-registry/index.md) |
+| **[Troubleshooting & Diagnostics](../08-troubleshooting-and-diagnostics/index.md)** | Symptom-driven runbooks by component and failure category, incident response runbook | [08-troubleshooting-and-diagnostics/index.md](../08-troubleshooting-and-diagnostics/index.md) |
+| **[Scaling & Expansion](../09-scaling-and-expansion/index.md)** | Adding physical servers & VMs, expanding K8s clusters, adding app clusters, expanding worker/GPU pools, expanding Ceph & storage | [09-scaling-and-expansion/index.md](../09-scaling-and-expansion/index.md) |
+| **[Upgrade & Lifecycle Management](../10-upgrade-and-lifecycle-management/index.md)** | OS/firmware/hypervisor, K8s & Kubespray, CNI/CSI/add-ons/Argo CD, Ceph/Rook/storage, LB/GitLab/Nexus/Harbor, monitoring | [10-upgrade-and-lifecycle-management/index.md](../10-upgrade-and-lifecycle-management/index.md) |
+| **[Maintenance & Operations](../11-maintenance-and-operations/index.md)** | Daily/weekly/monthly ops, quarterly capacity review, security patching, backup verification, storage health, monitoring review, DR exercise | [11-maintenance-and-operations/index.md](../11-maintenance-and-operations/index.md) |
+
+## Shared Catalogs (referenced by all sections)
+
+- [Shared network matrix](../shared/network-matrix/index.md) — authoritative communication matrix and port requirements
+- [Shared version & compatibility matrix](../shared/matrices/version-matrix/index.md) — pinned versions with source URLs and check dates
+- [Shared templates](../shared/templates/index.md) — reusable deployment, validation, troubleshooting, upgrade, maintenance templates
+- [Shared diagrams](../shared/diagrams/index.md) — Mermaid architecture diagrams
 
 ## Bilingual Documentation
 

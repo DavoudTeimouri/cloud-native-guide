@@ -70,21 +70,21 @@ every document is the authority for its section (this README only links them).
 
 | Step | Title | Document | Next |
 |---|---|---|---|
-| 00 | Overview & architecture | [`architecture/00-overview.md`](architecture/00-overview.md) | → 01 |
-| 01 | Deployment topology & sizing | [`architecture/02-deployment-topology.md`](architecture/02-deployment-topology.md) | → 02 |
-| 02 | Failure domains | [`architecture/03-failure-domains.md`](architecture/03-failure-domains.md) | → 03 |
-| 03 | OS baseline (per host) | [`operating-systems/host-configuration.md`](operating-systems/host-configuration.md) | → 04 |
-| 04 | Container engine (Docker/Podman, air-gap) | [`storage/ceph/cephadm-deployment.md`](storage/ceph/cephadm-deployment.md) §air-gap | → 05 |
-| 05 | Storage — Ceph (cephadm) | [`storage/ceph/cephadm-deployment.md`](storage/ceph/cephadm-deployment.md) | → 06 |
-| 06 | Kubernetes (Kubespray) | [`kubespray/kubespray-deployment.md`](kubespray/kubespray-deployment.md) | → 07 |
-| 07 | Management cluster | [`management-cluster/rancher/rancher.md`](management-cluster/rancher/rancher.md) | → 08 |
-| 08 | Traffic edge (LB / ingress) | [`network-matrix/external-load-balancer.md`](network-matrix/external-load-balancer.md) | → 09 |
-| 09 | Platform services | [`management-cluster/platform-services/`](management-cluster/platform-services/) | → 10 |
-| 10 | Backup & upgrade | [`lifecycle/backup/backup-and-dr.md`](lifecycle/backup/backup-and-dr.md) · [`lifecycle/upgrades/upgrade-procedures.md`](lifecycle/upgrades/upgrade-procedures.md) | (end) |
+| 00 | Overview & architecture | [`docs/01-overview-and-architecture/index.md`](docs/01-overview-and-architecture/index.md) | → 01 |
+| 01 | Platform Preparation | [`docs/02-components/index.md`](docs/02-components/index.md) | → 02 |
+| 02 | Server Preparation | [`docs/02-components/2.5-os-prep-by-role.md`](docs/02-components/2.5-os-prep-by-role.md) | → 03 |
+| 03 | Repository & Registry Management | [`docs/03-repository-registry/index.md`](docs/03-repository-registry/index.md) | → 04 |
+| 04 | Software-Defined Storage | [`docs/07-software-defined-storage/index.md`](docs/07-software-defined-storage/index.md) | → 05 |
+| 05 | Kubernetes | [`docs/06-kubernetes-infrastructure/index.md`](docs/06-kubernetes-infrastructure/index.md) | → 06 |
+| 06 | External Load Balancers | [`docs/05-load-balancers/index.md`](docs/05-load-balancers/index.md) | → 07 |
+| 07 | Troubleshooting & Diagnostics | [`docs/08-troubleshooting-and-diagnostics/index.md`](docs/08-troubleshooting-and-diagnostics/index.md) | → 08 |
+| 08 | Scaling & Expansion | [`docs/09-scaling-and-expansion/index.md`](docs/09-scaling-and-expansion/index.md) | → 09 |
+| 09 | Upgrade & Lifecycle Management | [`docs/10-upgrade-and-lifecycle-management/index.md`](docs/10-upgrade-and-lifecycle-management/index.md) | → 10 |
+| 10 | Maintenance & Operations | [`docs/11-maintenance-and-operations/index.md`](docs/11-maintenance-and-operations/index.md) | (end) |
 
 **Cross-references kept inside the documents:**
-- Ports / flows: [`network-matrix/port-requirements.md`](network-matrix/port-requirements.md)
-- Versions: [`compatibility/version-matrix.md`](compatibility/version-matrix.md)
+- Ports / flows: [`docs/shared/network-matrix/index.md`](docs/shared/network-matrix/index.md)
+- Versions: [`docs/shared/matrices/version-matrix/index.md`](docs/shared/matrices/version-matrix/index.md)
 - No host AD join: [`decisions/ADR-0015-identity-integration-layer.md`](decisions/ADR-0015-identity-integration-layer.md)
 - Secrets: Vault, never in Git — `[REDACTED]`
 
@@ -151,63 +151,56 @@ A user with the addresses and the registry endpoint can run `./deploy.sh --dry-r
 recovery path. The runbook download wraps the same order in prose with the document behind each
 decision.
 
-
 **Change it, step by step**
 
 | Change | Edit | Then |
 |---|---|---|
-| A pinned version | `compatibility/version-matrix.md` | `python3 scripts/build_site.py` |
-| A component, option, page or value | `catalog/catalog.json` | `python3 scripts/build_site.py` |
-| An export template | `catalog/exports.json` | `python3 scripts/build_site.py` |
-| An upgrade flow or a gate | `catalog/upgrades.json` | `python3 scripts/build_site.py` |
+| A pinned version | `docs/shared/matrices/version-matrix/index.md` | `python3 scripts/build_site.py` |
+| A component, option, page or value | `docs/catalog/catalog.json` | `python3 scripts/build_site.py` |
+| An export template | `docs/catalog/exports.json` | `python3 scripts/build_site.py` |
+| An upgrade flow or a gate | `docs/catalog/upgrades.json` | `python3 scripts/build_site.py` |
 | A document that a step links to | the document | nothing, unless the path moved |
 
 ```bash
 python3 scripts/build_site.py        # regenerate site/data.json
 python3 scripts/validate_catalog.py  # missing docs, bad placeholders, stale data
-python3 tests/test_site_render.py    # boots app.js and asserts the render (needs dukpy)
 python3 -m http.server 8080 --directory site   # preview at http://localhost:8080
 ```
 
 ## Repository map
 
 ```
-catalog/                 site data model: components, steps, values, export templates
-site/                    the static guide site (no build toolchain, no CDN, no server)
+docs/                    MkDocs source (docs_dir in mkdocs.yml)
+01-overview-and-architecture/  Orientation, architecture, sizing, network matrix
+02-components/           Platform Preparation: physical/virtual, infra prep, virtualization, OS by role
+03-repository-registry/  Repository & registry management
+04-operation-servers/    Operation servers, tools, GitLab CI/CD
+05-load-balancers/       External load balancers (HAProxy/Nginx + Keepalived)
+06-kubernetes-infrastructure/ Kubernetes via Kubespray, Rancher, Argo CD
+07-software-defined-storage/ SDS: Ceph, Rook-Ceph, alternatives
+08-troubleshooting-and-diagnostics/ Symptom-driven runbooks, incident response
+09-scaling-and-expansion/ Adding servers, expanding K8s, Ceph, storage
+10-upgrade-and-lifecycle-management/ Upgrades for every component
+11-maintenance-and-operations/ Daily/weekly/monthly ops, patching, DR
+shared/                  Network matrix, version matrix, templates, diagrams
 USER.md                   communication and work style contract
 MEMORY.md                 fact-store contract: facts live in memory + skills, not here
-architecture/            logical topology, deployment topology, failure domains
 decisions/               ADR-0001 .. ADR-0028
-requirements/            requirements, tech matrix, roadmap, validation, acceptance,
-                         standards, performance, component-guide template
 compatibility/           version & compatibility matrix (pinned, with check dates)
-offline-artifacts/       artifact matrix, offline architecture, staging workflow
-operating-systems/       oracle-linux/ ubuntu/ distro baselines +
-                         host-configuration.md (every host input, per distro)
 automation/              ansible/ awx/ gitlab-ci/
-kubespray/               deployment guide, multi-version support, inventory and
-                         group-vars templates
-kubernetes/              control-plane/ networking/ (cilium, coredns-forwarding,
-                         metallb) ingress/ csi/ security/ access/ (end-user
-                         kubeconfig), windows-workers.md,
-                         node-resource-reservation.md, multiple-clusters.md
-storage/                 ceph/ (incl. per-role node separation) rook-ceph/ alternatives/
+kubespray/               deployment guide, multi-version support
+kubernetes/              CNI, CSI, Ingress, Add-ons, Security
+storage/                 Ceph, Rook-Ceph, alternatives
 management-cluster/      rancher/ argocd/ keycloak/ platform-services/
-                         alternatives.md: Rancher vs Headlamp vs KubeSphere
 identity/                application-level directory integration (no host join)
-addons/                  platform-addons.md: cert-manager, metrics-server, VPA,
-                         descheduler, external-dns, Trivy, OpenTelemetry
-secrets-management/      vault/ (architecture + HashiCorp product decision)
-                         kubernetes-integration/ pki/ recovery/
-gpu-ai/                  gpu-ai-architecture, gpu-workers/ drivers/ scheduling/
-                         sharing/ inference/ monitoring/
+addons/                  cert-manager, metrics-server, VPA, descheduler, external-dns
+secrets-management/      vault/ architecture, PKI, recovery
+gpu-ai/                  GPU architecture, workers, drivers, sharing, inference
 monitoring/ logging/ security/ service-mesh/
-network-matrix/          communication matrix, firewall rule generation,
-                         external load balancer design
+offline-artifacts/       artifact matrix, offline architecture, staging
 lifecycle/               upgrades/ backup/ disaster-recovery/
 troubleshooting/          symptom-driven runbooks
-scripts/                 version-refresh helpers, Kubespray matrix extractors,
-                         ADR generator, GitHub sync/verify helpers
+scripts/                 version-refresh helpers, Kubespray matrix extractors, ADR generator
 tests/                   repository self-check
 manifests/               external-lb/ (Compose, Nginx, HAProxy, Keepalived)
 ```
@@ -234,24 +227,24 @@ manifests/               external-lb/ (Compose, Nginx, HAProxy, Keepalived)
 
 | # | Deliverable | Location |
 |---|---|---|
-| 1 | Requirements and assumptions | `requirements/requirements-and-assumptions.md` |
-| 2 | Reference architecture | `architecture/` |
-| 3 | Technology selection matrix | `requirements/technology-selection-matrix.md` |
-| 4 | Version and compatibility baseline | `compatibility/version-matrix.md` |
-| 5 | Offline artifact architecture | `offline-artifacts/` |
-| 6 | Network communication matrix | `network-matrix/` |
+| 1 | Requirements and assumptions | `docs/requirements/requirements-and-assumptions.md` |
+| 2 | Reference architecture | `docs/architecture/` |
+| 3 | Technology selection matrix | `docs/requirements/technology-selection-matrix.md` |
+| 4 | Version and compatibility baseline | `docs/shared/matrices/version-matrix/index.md` |
+| 5 | Offline artifact architecture | `docs/offline-artifacts/` |
+| 6 | Network communication matrix | `docs/shared/network-matrix/` |
 | 7 | GitLab and Ansible design | `automation/` |
-| 8 | Secrets management architecture | `secrets-management/` |
-| 9 | GPU and AI architecture | `gpu-ai/` |
-| 10 | Implementation roadmap | `requirements/implementation-roadmap.md` |
-| 11 | Component guide backlog | `requirements/component-guide-backlog.md` |
-| 12 | Validation strategy | `requirements/validation-strategy.md` |
+| 8 | Secrets management architecture | `docs/secrets-management/` |
+| 9 | GPU and AI architecture | `docs/gpu-ai/` |
+| 10 | Implementation roadmap | `docs/requirements/implementation-roadmap.md` |
+| 11 | Component guide backlog | `docs/requirements/component-guide-backlog.md` |
+| 12 | Validation strategy | `docs/requirements/validation-strategy.md` |
 
-Supporting standards: `requirements/platform-standards.md`, `requirements/performance-and-capacity.md`.
+Supporting standards: `docs/requirements/platform-standards.md`, `docs/requirements/performance-and-capacity.md`.
 
 ## Lifecycle and expiry watch
 
-Tracked in `compatibility/version-matrix.md` (End-of-life and retirement watchlist).
+Tracked in `docs/shared/matrices/version-matrix/index.md` (End-of-life and retirement watchlist).
 
 | Item | Date | Action |
 |---|---|---|
@@ -286,42 +279,8 @@ python3 scripts/check_links.py
 
 # Acceptance gate: phase table, gate count, rejects unsupported sign-off
 python3 scripts/acceptance_status.py
-
-# Publish the local tree to GitHub (Git Data API, no force-push needed)
-python3 scripts/sync_github.py DavoudTeimouri cloudnative-infrastructure-guide \
-  . main "Update guide content" --orphan
-
-# Verify what is online against the local tree
-python3 scripts/verify_github.py DavoudTeimouri cloudnative-infrastructure-guide main
-python3 scripts/compare_tree.py DavoudTeimouri cloudnative-infrastructure-guide main .
 ```
 
 ## Implementation phases
 
-Dependency-aware 15-phase plan with acceptance criteria per phase: `requirements/implementation-roadmap.md`.
-
-## Paved-road map
-
-Paved (self-serve, validated by the site configurator):
-| Module | Step | Status | Notes |
-|---|---|---|---|
-| `site/modules/00-prerequisites/` | 00 · Prerequisites | paved | site size, VM vs bare metal, network segments |
-| `site/modules/01-infrastructure-prep/` | 01 · Infrastructure prep | paved | SSH, break-glass, chrony, DNS |
-| `site/modules/02-os-baseline/` | 02 · OS baseline | paved | kernel modules, disks, security |
-| `site/modules/03-container-engine/` | 03 · Container engine | paved | Docker/Podman, air-gap registry |
-| `site/modules/04-storage-ceph/` | 04 · Storage — Ceph | paved | nodes, roles per node, pools, PGs |
-| `site/modules/05-kubernetes/` | 05 · Kubernetes | paved | Kubespray, control plane, workers, CNI |
-| `site/modules/06-management-cluster/` | 06 · Management cluster | paved | Rancher, Argo CD, Keycloak, Vault |
-| `site/modules/07-application-cluster/` | 07 · Application cluster | paved | node pools, sizing |
-| `site/modules/08-traffic-edge/` | 08 · Traffic edge | paved | LB, VIP, ingress, MetalLB |
-| `site/modules/09-platform-services/` | 09 · Platform services | paved | monitoring, logging, add-ons |
-| `site/modules/10-backup-upgrade/` | 10 · Backup & upgrade | paved | Velero, Ceph recovery, Kubespray upgrades |
-
-Dirt (manual, not yet self-serve):
-| Area | Path | Notes |
-|---|---|---|
-| Automation playbooks | `automation/` | Ansible, AWX, GitLab CI — not invoked by the site |
-| Golden path | `platform/golden-paths/cloudnative-service.json` | single source of truth for service creation |
-| Scaffolding CLI | `scripts/golden_path.py` | `python3 scripts/golden_path.py create <name> --team <team>` |
-
-`scripts/build_site.py` embeds the golden-path spec in `site/data.json`; the site and `scripts/golden_path.py` read the same file.
+Dependency-aware 15-phase plan with acceptance criteria per phase: `docs/requirements/implementation-roadmap.md`.
