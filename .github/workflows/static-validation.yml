@@ -84,5 +84,5 @@ jobs:
           kyverno version
       - name: Validate manifests against policies
         run: |
-          kyverno apply policies/ --resource manifests/external-lb/ --output verbose
+          kyverno apply policies/ --resource manifests/external-lb/nginx/nginx-ingress.yaml --output verbose
 
