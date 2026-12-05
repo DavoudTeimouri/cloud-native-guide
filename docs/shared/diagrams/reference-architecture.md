@@ -3,7 +3,14 @@
 ```mermaid
 graph TD
     subgraph External["External / DMZ"]
-        LB[(External LB VIP)]
+        EXT_LB[(External LB VIP)]
+        DNS[DNS Resolution]
+    end
+
+    subgraph Edge["Edge / Ingress Layer"]
+        VIP[Keepalived/MetalLB VIP]
+        ING[Ingress Controller<br/>NGINX / Traefik]
+        TLS[TLS Termination]
     end
 
     subgraph Mgmt["Management Cluster"]
@@ -16,7 +23,7 @@ graph TD
             RAN[Rancher]
             ARGO[Argo CD]
             KC[Keycloak]
-            VAULT[Vault]
+            VAULT[Vault Agent Injector<br/>(via K8s API)]
             PROM[Prometheus/Grafana]
         end
     end
@@ -32,10 +39,17 @@ graph TD
             GPU[GPU workers]
             STO[Storage-facing workers]
         end
+        subgraph CSI["Storage Access Layer"]
+            CSI_RBD[CSI RBD Driver]
+            CSI_RGW[CSI RGW/S3 Driver]
+        end
     end
 
-    subgraph Storage["Storage"]
-        CEPH[(Ceph MON/MGR/OSD/RGW)]
+    subgraph Storage["Ceph Storage Cluster"]
+        MON[Ceph MON x3]
+        MGR[Ceph MGR]
+        OSD[OSD Pool]
+        RGW[RGW S3 Gateway]
     end
 
     subgraph Repos["Repositories / Registries"]
@@ -44,19 +58,51 @@ graph TD
         GIT[GitLab]
     end
 
-    LB --> CP1
-    LB --> RAN
-    CP1 --> CEPH
+    %% External → Edge
+    EXT_LB -->|L4| VIP
+    DNS --> EXT_LB
+    VIP -->|L7| ING
+    ING --> TLS
+
+    %% Edge → Management Cluster
+    TLS -->|HTTPS| CP1
+    TLS -->|HTTPS| RAN
+    TLS -->|HTTPS| ARGO
+
+    %% Management Cluster Internal
+    CP1 --> CP2
+    CP2 --> CP3
+    CP3 --> CP1
     RAN --> ARGO
-    ARGO --> AW
-    VAULT --> AW
-    HAR --> AW
-    NEX --> AW
-    GIT --> ARGO
+    ARGO -->|GitOps| AW
+    VAULT -.->|K8s Auth / CSI| AW
+    PROM -.->|Scrapes| MW
+    PROM -.->|Scrapes| AW
+
+    %% Application Cluster Internal
+    ACP1 --> ACP2
+    ACP2 --> ACP3
+    ACP3 --> ACP1
+    AW --> CSI_RBD
+    AW --> CSI_RGW
+    STO --> CSI_RBD
+    STO --> CSI_RGW
+
+    %% CSI → Ceph
+    CSI_RBD -->|RBD| MON
+    CSI_RGW -->|S3| RGW
+    MON --> MGR
+    MGR --> OSD
+    RGW --> OSD
+
+    %% Repositories
+    HAR -->|Images| AW
+    NEX -->|Packages| AW
+    GIT -->|Source/Charts| ARGO
 ```
 
 ## Purpose
-Reference architecture showing layers: external LB, management cluster (control plane + infra workers), application clusters (control plane + workers), storage, and repositories/registries.
+Reference architecture showing layers: external LB, DNS, VIP/Keepalived/MetalLB, Ingress, TLS termination, management cluster (control plane + infra workers), application clusters (control plane + workers + CSI), Ceph storage (MON/MGR/OSD/RGW), and repositories/registries.
 
 ## Related
 - [Overview (Architecture)](../../01-overview-and-architecture/1.1-project-introduction-and-goals.md)
